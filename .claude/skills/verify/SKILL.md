@@ -23,7 +23,7 @@ Exit code 0 means the artifacts exist. **Do not declare a gate PASS.** Report th
 - Put maps and masks in `--textures`, named as in `specs/skin_spec.json` (`bare_albedo.png`, `mole_mask.png`, ...). Images in the `.blend` are relinked by file name; anything not found is listed in `missing_images`.
 - Material names decide the zone: `cornea`, `sclera`/`eye`, `iris`, `lip`, `scalp`, `skin`/`face`/`head`/`body`, `teeth`/`gum`/`tongue`.
 - Name the micro-normal Normal Map (or Bump) node with `micro`: it is switched off for `full_body`, where textures are also reduced to 2K.
-- Apply modifiers before a `full` run, otherwise neck ΔE is `null`.
+- For a `full` run, modifiers must not change the viewport vertex count (apply them, or use viewport level 0), otherwise neck ΔE is `null`.
 
 ## Reading the output
 - Angles: `left45` (-45°) shows the subject's right cheek (mole side). `side` (+90°) is the left profile.
