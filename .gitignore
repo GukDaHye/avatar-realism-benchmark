@@ -1,0 +1,16 @@
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv*/
+*.blend1
+*.tmp
+*.lock
+tmp/
+.cache/
+*.exr
+*.hdr
+# Keep key final textures/reports/metrics; ignore bulky raw model checkpoints
+checkpoints/
+models/
+vendor/

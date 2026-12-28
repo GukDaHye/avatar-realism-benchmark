@@ -1,0 +1,245 @@
+{
+  "spec_version": "1.0.0",
+  "source_document": "아바타 피부 표현 단계.pdf (2026-12-28 · CUSME.STUDIO)",
+  "hair_mode": "bald_excluded",
+  "core_principles": {
+    "keep_microtexture": "Preserve skin microrelief, fine pores, and vellus fuzz; erasing texture causes uncanny watercolor/plastic/AI look.",
+    "weaken_color_blotch": "Soften broad color blotches (tone unevenness, redness, melasma, dark circles) by 10-15% (below the ~20% perceptual notice threshold).",
+    "disable_transient_troubles": "Default OFF for acne, brown post-acne marks, dry flakes, and beard/stubble.",
+    "preserve_identity_markers": "Preserve skin tone, natural vitality/complexion, moles (especially subject's right cheek mole), and freckles."
+  },
+  "elements": {
+    "keep": {
+      "skin_tone": {
+        "korean": "피부톤",
+        "default_action": "keep",
+        "strength": 1.0,
+        "visibility": { "full_body": "visible", "upper_body": "visible", "face_closeup": "visible" },
+        "implementation": "De-lighted bare_albedo base color; no strong whitening"
+      },
+      "complexion_vitality": {
+        "korean": "혈색",
+        "default_action": "keep",
+        "strength": 1.0,
+        "visibility": { "full_body": "visible", "upper_body": "visible", "face_closeup": "visible" },
+        "implementation": "Preserve natural hemoglobin warmth and lip/cheek vitality; avoid pale/cyan dead look"
+      },
+      "mole": {
+        "korean": "점",
+        "default_action": "keep",
+        "strength": 1.0,
+        "visibility": { "full_body": "visible", "upper_body": "visible", "face_closeup": "visible" },
+        "implementation": "Dedicated mole_mask layer preserved at 100% (critical: subject right cheek mole, ~3-4mm)"
+      },
+      "freckles": {
+        "korean": "주근깨",
+        "default_action": "keep",
+        "strength": 1.0,
+        "visibility": { "full_body": "hidden_except_dark", "upper_body": "visible", "face_closeup": "visible" },
+        "implementation": "Dedicated freckle_mask layer with adjustable strength"
+      },
+      "skin_microrelief": {
+        "korean": "피부결(미세결)",
+        "default_action": "keep",
+        "strength": 1.0,
+        "depth_mm": [0.02, 0.2],
+        "visibility": { "full_body": "hidden", "upper_body": "texture_only", "face_closeup": "texture_only" },
+        "implementation": "Shared tileable micro_normal map + specular micro-variation; active at upper_body/closeup"
+      },
+      "moisture_glow": {
+        "korean": "수분 윤기",
+        "default_action": "keep",
+        "strength": 1.0,
+        "visibility": { "full_body": "visible", "upper_body": "visible", "face_closeup": "visible" },
+        "implementation": "Balanced specular/roughness + subtle coat/sheen for natural hydrated skin (not plastic)"
+      },
+      "vellus_fuzz": {
+        "korean": "솜털",
+        "default_action": "keep_shader_constant",
+        "strength": 1.0,
+        "thickness_um": "<30",
+        "visibility": { "full_body": "hidden", "upper_body": "hidden", "face_closeup": "hidden_except_rim_backlight" },
+        "implementation": "Fixed Fuzz/Sheen PBR shader parameter (weight 0.15-0.25, roughness 0.55-0.70, warm skin-tinted sheen); prevents plastic look"
+      }
+    },
+    "weaken_10_to_15_pct": {
+      "tone_evenness": {
+        "korean": "톤 균일도",
+        "default_action": "weaken",
+        "reduction_pct": [10, 15],
+        "visibility": { "full_body": "visible", "upper_body": "visible", "face_closeup": "visible" },
+        "implementation": "Low-frequency Lab L*/a*/b* equalization blended at 12-15% (tone_evenness_mask)"
+      },
+      "redness_flush": {
+        "korean": "홍조",
+        "default_action": "weaken",
+        "reduction_pct": [10, 15],
+        "visibility": { "full_body": "visible", "upper_body": "visible", "face_closeup": "visible" },
+        "implementation": "Cheek/nose-wing broad a* chroma damping by 12-15% (redness_mask)"
+      },
+      "melasma_age_spots": {
+        "korean": "기미·검버섯",
+        "default_action": "weaken",
+        "reduction_pct": [10, 15],
+        "visibility": { "full_body": "visible", "upper_body": "visible", "face_closeup": "visible" },
+        "implementation": "Broad brownish pigment mask attenuated by 12-15% (melasma_mask)"
+      },
+      "dark_circles": {
+        "korean": "다크서클",
+        "default_action": "weaken",
+        "reduction_pct": [10, 15],
+        "visibility": { "full_body": "hidden", "upper_body": "visible", "face_closeup": "visible" },
+        "implementation": "Under-eye luminance lift & blue-brown chroma reduction by 12-15% (dark_circle_mask)"
+      },
+      "large_pores": {
+        "korean": "큰 모공(0.25mm+)",
+        "default_action": "weaken",
+        "size_mm": [0.25, 0.7],
+        "reduction_pct": [10, 15],
+        "visibility": { "full_body": "hidden", "upper_body": "texture_only", "face_closeup": "texture_only" },
+        "implementation": "Keep small pores (<0.25mm) intact; attenuate only large pore normal depth & AO by 12-15% (large_pore_mask)"
+      },
+      "sebum_shine": {
+        "korean": "피지 번들거림",
+        "default_action": "weaken",
+        "reduction_pct": [10, 15],
+        "visibility": { "full_body": "visible", "upper_body": "visible", "face_closeup": "visible" },
+        "implementation": "Remove photo specular highlights via de-lighting; author controlled T-zone roughness (0.42-0.48 vs cheek 0.50-0.58) instead of wet plastic shine"
+      },
+      "fine_wrinkles": {
+        "korean": "잔주름(<1mm)",
+        "default_action": "weaken",
+        "reduction_pct": [10, 15],
+        "visibility": { "full_body": "hidden", "upper_body": "barely_visible", "face_closeup": "visible" },
+        "implementation": "High-frequency wrinkle normal attenuation by 12-15% (wrinkle_mask)"
+      },
+      "deep_wrinkles": {
+        "korean": "깊은 주름(>=1mm)",
+        "default_action": "weaken_depth_keep_shape",
+        "reduction_pct": [10, 15],
+        "visibility": { "full_body": "texture_only", "upper_body": "visible", "face_closeup": "visible" },
+        "implementation": "Preserve anatomical fold shape (nasolabial/eye folds) while softening depth/darkness by 12-15%"
+      },
+      "scars": {
+        "korean": "흉터",
+        "default_action": "weaken",
+        "reduction_pct": [10, 15],
+        "visibility": { "full_body": "hidden", "upper_body": "visible", "face_closeup": "visible" },
+        "implementation": "Never erase completely; soften contrast & normal depth by 12-15% (scar_mask)"
+      },
+      "capillaries_veins": {
+        "korean": "실핏줄·핏줄 비침",
+        "default_action": "weaken",
+        "reduction_pct": [10, 15],
+        "visibility": { "full_body": "hidden", "upper_body": "hidden", "face_closeup": "visible" },
+        "implementation": "Attenuate fine red/blue vascular lines by 12-15% (vascular_mask)"
+      }
+    },
+    "default_off": {
+      "acne": {
+        "korean": "여드름",
+        "default_action": "off",
+        "strength": 0.0,
+        "implementation": "Detected sharp red/elevated spots inpainted out of bare_albedo and stored in removable blemish_mask"
+      },
+      "acne_marks_brown": {
+        "korean": "여드름 자국(갈색)",
+        "default_action": "off",
+        "strength": 0.0,
+        "implementation": "Transient small brown post-acne marks excluded from mole_mask and removed from bare_albedo"
+      },
+      "dry_flakes": {
+        "korean": "각질",
+        "default_action": "off",
+        "strength": 0.0,
+        "implementation": "No flaky specular noise or dry scale displacement"
+      },
+      "beard_stubble": {
+        "korean": "수염",
+        "default_action": "off",
+        "strength": 0.0,
+        "implementation": "Disabled by default (clean skin on chin/upper lip)"
+      }
+    }
+  },
+  "layer_architecture": {
+    "required_maps": [
+      "bare_albedo",
+      "composite_albedo",
+      "macro_normal",
+      "micro_normal_tile",
+      "roughness_map",
+      "sss_weight_map",
+      "specular_map"
+    ],
+    "required_masks": [
+      "mole_mask",
+      "blemish_mask",
+      "redness_mask",
+      "dark_circle_mask",
+      "tzone_oil_mask",
+      "pore_wrinkle_mask",
+      "lip_mask"
+    ],
+    "texture_resolution": {
+      "full_body": 2048,
+      "upper_body": 4096,
+      "face_closeup": 4096,
+      "micro_normal_tile": 1024
+    }
+  },
+  "pbr_zones": {
+    "facial_skin": {
+      "subsurface_weight": [0.25, 0.45],
+      "subsurface_scale_m": [0.008, 0.015],
+      "subsurface_radius_rgb": [1.0, 0.35, 0.2],
+      "roughness_cheek": [0.48, 0.58],
+      "roughness_tzone": [0.40, 0.48],
+      "roughness_forehead": [0.44, 0.52],
+      "specular_ior_level": [0.42, 0.52],
+      "ior": 1.40,
+      "sheen_weight": [0.15, 0.28],
+      "sheen_roughness": [0.55, 0.72],
+      "micro_normal_tile_repeat": [18, 28],
+      "micro_normal_strength_closeup": [0.22, 0.40]
+    },
+    "lips": {
+      "roughness": [0.30, 0.42],
+      "subsurface_weight": [0.35, 0.50],
+      "coat_weight": [0.08, 0.18]
+    },
+    "eyeball_cornea": {
+      "roughness": [0.02, 0.06],
+      "coat_weight": [0.85, 1.0],
+      "coat_roughness": [0.01, 0.04],
+      "ior": 1.376,
+      "specular_ior_level": 0.65
+    },
+    "eyeball_sclera": {
+      "roughness": [0.12, 0.22],
+      "subsurface_weight": [0.20, 0.35],
+      "coat_weight": [0.40, 0.65]
+    },
+    "scalp_bald": {
+      "roughness": [0.48, 0.58],
+      "subsurface_weight": [0.22, 0.38],
+      "hair_stubble_baked": false
+    }
+  },
+  "verification_camera_spec": {
+    "reference_device": "6.1-inch smartphone (2556x1179px, 460ppi) at 30cm viewing distance",
+    "head_height_mm": 220,
+    "face_width_mm": 135,
+    "fov_deg": 40.0,
+    "fov_allowed_range_deg": [35.0, 45.0],
+    "color_management": "ACES Filmic",
+    "lighting": "Neutral studio HDRI (balanced 3-point softbox HDRI, neutral 5500K-6000K white balance)",
+    "framings": {
+      "full_body": { "px_per_mm": 1.5, "rule": "head_height = 1/8 frame height", "texture_res": 2048 },
+      "upper_body": { "px_per_mm": 3.9, "rule": "head_to_waist = frame height", "texture_res": 4096 },
+      "face_closeup": { "px_per_mm": 7.9, "rule": "face_width = 90% frame width", "texture_res": 4096 }
+    },
+    "angles_deg": [0, -45, 45, 90],
+    "angle_names": ["front", "left45", "right45", "side"]
+  }
+}
