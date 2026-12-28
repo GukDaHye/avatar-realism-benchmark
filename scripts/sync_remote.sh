@@ -19,7 +19,7 @@ usage() { sed -n '2,5p' "${BASH_SOURCE[0]}" >&2; exit 2; }
 case "${1:-}" in
   push)
     ssh -o BatchMode=yes "$REMOTE_HOST" "mkdir -p '$REMOTE_ROOT'"
-    rsync -az --exclude='.git' --exclude='.venv*' --exclude='__pycache__' --exclude='/tmp/' \
+    rsync -az --exclude='.git' --exclude='.venv*' --exclude='.toolchain' --exclude='__pycache__' --exclude='/tmp/' \
       --exclude='.DS_Store' "$LOCAL_ROOT/" "$REMOTE_HOST:$REMOTE_ROOT/"
     echo "pushed $LOCAL_ROOT -> $REMOTE_HOST:$REMOTE_ROOT"
     ;;
