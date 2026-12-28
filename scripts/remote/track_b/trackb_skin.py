@@ -1,4 +1,4 @@
-"""Body skin maps that continue the Gate 1 neck: colour, roughness, SSS and specular in the MHR UV layout."""
+"""Body skin maps that continue the Gate 1 neck: colour, relief, roughness, SSS and specular in the MHR UV layout."""
 import os
 import sys
 
@@ -9,10 +9,27 @@ import trackb_geometry as g
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "phase1"))
 import common as c  # noqa: E402
+from author_skin_layers import normal_from_height, save_normal  # noqa: E402
 
 # Target body values (skin_spec.json facial_skin ranges; Track B task sheet).
 TARGET = {"roughness_map": 0.54, "sss_weight_map": 0.32, "specular_map": 0.45}
 FADE = (0.01, 0.16)  # metres below the seam over which the neck values turn into the body values
+
+# Fine tone variation (noise scale in mm, standard deviation of log albedo). Calibrated so that every band from
+# 0.35 to 5.6 mm has the contrast measured on the Gate 1 neck; without it the skin texture ends at the seam.
+GRAIN = ((0.35, 0.024), (0.55, 0.010), (1.2, 0.0095), (2.6, 0.007))
+RELIEF = ((0.35, 0.007), (0.8, 0.007), (2.2, 0.008))  # mm of height, the Gate 1 values for skin outside the photo
+
+
+def texel_size_mm(xyz, px):
+    """Per triangle: millimetres per texel along u and v. xyz (T,3,3) in metres, px (T,3,2) in texels."""
+    e = np.stack([px[:, 1] - px[:, 0], px[:, 2] - px[:, 0]], -1)
+    d = np.stack([xyz[:, 1] - xyz[:, 0], xyz[:, 2] - xyz[:, 0]], -1)
+    det = np.linalg.det(e)
+    ok = np.abs(det) > 1e-6
+    out = np.full((len(px), 2), np.nan)
+    out[ok] = np.linalg.norm(d[ok] @ np.linalg.inv(e[ok]), axis=1) * 1000
+    return np.where(np.isfinite(out), out, np.nanmedian(out, axis=0))
 
 
 def read_map(path, linear_rgb=False):
@@ -82,14 +99,20 @@ def paint_body(verts, tris, tri_uv, joints, frame, neck_theta, neck_values, out_
 
     os.makedirs(out_dir, exist_ok=True)
     img = np.zeros((res, res, 3), np.float32)
-    img[on] = c.lab_to_lin(col[None])[0]
+    tone = sum(k * c.noise3(mm, size, 60 + i) for i, (size, k) in enumerate(GRAIN))
+    img[on] = c.lab_to_lin(col[None])[0] * np.exp(tone)[:, None]
     c.save_rgb(f"{out_dir}/body_albedo.png", c.pad(img, on))
-    grain = c.noise3(mm, 3.0, 4)
+    h = np.zeros((res, res), np.float32)
+    h[on] = sum(k * c.noise3(mm, size, 70 + i) for i, (size, k) in enumerate(RELIEF))
+    size = np.zeros((res, res, 2), np.float32)
+    size[on] = np.clip(texel_size_mm(verts[tris], px), 0.02, 2.0)[idx[on]]
+    save_normal(f"{out_dir}/body_macro_normal.png", normal_from_height(c.pad(h, on), c.pad(size, on)))
+    grain = np.clip(0.6 * c.noise3(mm, 1.1, 51) + 0.4 * c.noise3(mm, 4.5, 52), -2.2, 2.2)  # as on the head
+    fine = {"roughness_map": 0.008, "sss_weight_map": 0.004, "specular_map": 0.004}
     report = {}
     for name, target in TARGET.items():
         val = seam_profile(neck_theta, neck_values[name])(theta)[:, 0] * (1 - f) + target * f
-        if name == "roughness_map":
-            val = val + 0.006 * np.clip(grain, -2, 2) * f
+        val = val + fine[name] * grain
         m = np.zeros((res, res), np.float32)
         m[on] = val
         c.save_gray(f"{out_dir}/body_{name}.png", c.pad(m, on), bits=16)

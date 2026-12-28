@@ -6,6 +6,7 @@
   --stage stitch   (Blender Python, bpy) collar cut, welded neck, body skin, .blend / .glb export.
 """
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -152,44 +153,34 @@ def stage_stitch(a):
     dens_h = density(V[np.array([p[:3] for p, _ in hs])], np.array([u[:3, :2] for _, u in hs]))
     dens_b = density(V[bt_tri], bu_tri)
 
-    # Body material: a copy of the Gate 1 skin shader with its own maps.
-    mat = bpy.data.materials.new("body_skin")
-    mat.use_nodes = True
-    nt = mat.node_tree
-    nt.nodes.clear()
-    b, o = nt.nodes.new("ShaderNodeBsdfPrincipled"), nt.nodes.new("ShaderNodeOutputMaterial")
-    nt.links.new(b.outputs[0], o.inputs["Surface"])
-    src = next(n for n in me.materials[skin_id].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-    b.subsurface_method = src.subsurface_method
-    for key in ("Subsurface Radius", "Subsurface Scale", "IOR", "Sheen Weight", "Sheen Roughness", "Sheen Tint"):
-        b.inputs[key].default_value = src.inputs[key].default_value
-    for key, name, data in (("Base Color", "body_albedo", False), ("Roughness", "body_roughness_map", True),
-                            ("Subsurface Weight", "body_sss_weight_map", True),
-                            ("Specular IOR Level", "body_specular_map", True)):
+    # Body material: the Gate 1 skin shader itself (same graph and constants) with the body's own maps.
+    mat = me.materials[skin_id].copy()
+    mat.name = "body_skin"
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    tex = {n.image.name.split(".")[0]: n for n in nodes if n.type == "TEX_IMAGE"}
+    for key, name in (("composite_albedo", "body_albedo"), ("roughness_map", "body_roughness_map"),
+                      ("sss_weight_map", "body_sss_weight_map"), ("specular_map", "body_specular_map"),
+                      ("macro_normal", "body_macro_normal")):
+        n = tex.pop(key)
         im = bpy.data.images.load(f"{out_tex}/{name}.png")
-        im.colorspace_settings.name = "Non-Color" if data else "sRGB"
-        n = nt.nodes.new("ShaderNodeTexImage")
+        im.colorspace_settings.name = n.image.colorspace_settings.name
         n.image, n.name, n.label = im, name, name
-        nt.links.new(n.outputs["Color"], b.inputs[key])
-    src_micro = next(n for n in me.materials[skin_id].node_tree.nodes if n.type == "NORMAL_MAP" and "micro" in n.name)
-    src_rep = next(n for n in me.materials[skin_id].node_tree.nodes if n.type == "MAPPING").inputs["Scale"].default_value[0]
-    uvn, mp = nt.nodes.new("ShaderNodeUVMap"), nt.nodes.new("ShaderNodeMapping")
-    ti, nm = nt.nodes.new("ShaderNodeTexImage"), nt.nodes.new("ShaderNodeNormalMap")
-    uvn.uv_map = nm.uv_map = "UVMap"
-    repeat = float(src_rep * dens_h / dens_b)  # same pore size in millimetres as on the head
+    w = tex.pop("micro_normal_weight")  # a constant on the body: the mean of the neck
+    sock = w.outputs["Color"].links[0].to_socket
+    nodes.remove(w)
+    sock.default_value = micro_w
+    if set(tex) != {"micro_normal_tile"}:
+        raise SystemExit(f"unexpected textures in the Gate 1 skin shader: {sorted(tex)}")
+    b = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+    mp = next(n for n in nodes if n.type == "MAPPING")
+    nm = nodes["micro_normal"]
+    repeat = float(mp.inputs["Scale"].default_value[0] * dens_h / dens_b)  # same pore size in millimetres as on the head
     mp.inputs["Scale"].default_value = (repeat,) * 3
-    ti.image = next(im for im in bpy.data.images if im.name.startswith("micro_normal_tile"))
-    ti.name = ti.label = "micro_normal_tile"
-    nm.name = nm.label = "micro_normal"
-    nm.inputs["Strength"].default_value = src_micro.inputs["Strength"].default_value * micro_w
-    nt.links.new(uvn.outputs[0], mp.inputs["Vector"])
-    nt.links.new(mp.outputs[0], ti.inputs["Vector"])
-    nt.links.new(ti.outputs["Color"], nm.inputs["Color"])
-    nt.links.new(nm.outputs[0], b.inputs["Normal"])
 
     # Read now: the nodes are deleted before the GLB export, and touching a deleted node crashes Blender.
     shader = {"micro_normal_repeat": round(repeat, 2),
               "micro_normal_strength": round(float(nm.inputs["Strength"].default_value), 4),
+              "micro_normal_weight": round(micro_w, 4),
               "sheen_weight": round(float(b.inputs["Sheen Weight"].default_value), 4),
               "sheen_roughness": round(float(b.inputs["Sheen Roughness"].default_value), 4)}
 
@@ -234,12 +225,13 @@ def stage_stitch(a):
         with open(apose) as f:
             metrics["apose"] = json.load(f)
     path = os.path.join(a.out, "stitch_metrics.json")
-    data = {}
-    if os.path.isfile(path):
-        with open(path) as f:
-            data = json.load(f)
-    data[a.name] = metrics
-    with open(path, "w") as f:
+    with open(path, "a+") as f:  # both bodies may finish at the same time
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.seek(0)
+        data = json.loads(f.read() or "{}")
+        data[a.name] = metrics
+        f.seek(0)
+        f.truncate()
         json.dump(data, f, indent=2)
     print(json.dumps(metrics, indent=2))
 

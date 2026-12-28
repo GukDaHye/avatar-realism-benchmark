@@ -227,11 +227,24 @@ def test_apose_on_the_public_rig(rig, body):
         assert m[f"{s}_arm_abduction_deg"] == pytest.approx(38, abs=0.1)
         assert abs(m[f"{s}_arm_forward_deg"]) < 0.1
         assert m[f"{s}_foot_lowest_mm"] < 2
+        assert m[f"{s}_leg_abduction_deg"] == pytest.approx(2.6, abs=0.1)
+        assert m[f"{s}_leg_back_deg"] == pytest.approx(2.0, abs=0.1)
+        assert abs(m[f"{s}_thigh_back_deg"] - m[f"{s}_leg_back_deg"]) < 0.3  # straight knee in side view
     assert m["ground_z_mm"] == pytest.approx(0, abs=1e-6)
     assert m["max_left_right_joint_asymmetry_mm"] < 0.1
     assert abs(m["spine_lateral_tilt_deg"]) < 0.1 and abs(m["spine_sagittal_tilt_deg"]) < 5
     assert abs(m["facing_yaw_error_deg"]) < 0.1
     assert body["joints"][g.J["l_shoulder"], 0] > 0 > body["joints"][g.J["r_shoulder"], 0]  # subject-left is +X
+
+
+def test_solved_legs_keep_the_soles_flat(rig, body):
+    run, _ = rig
+    zero, _ = g.ground_and_centre(*run(np.zeros(45), g.canonical_pose_params(body["pred"])))
+    for v in (zero, body["verts"]):
+        for sx in (-1, 1):
+            foot = v[(v[:, 0] * sx > 0) & (v[:, 2] < 0.03)]
+            heel, toe = foot[foot[:, 1] > np.quantile(foot[:, 1], .9)], foot[foot[:, 1] < np.quantile(foot[:, 1], .1)]
+            assert heel[:, 2].min() < 0.004 and toe[:, 2].min() < 0.012
 
 
 def test_apose_keeps_bone_lengths_and_ignores_the_predicted_pose(rig, body):
@@ -319,3 +332,30 @@ def test_texture_sampling_has_v_up():
     img = np.linspace(0, 1, 64, dtype=np.float32)[:, None].repeat(64, 1)  # bright at the bottom row
     s = skin.sample(img, np.array([[0.5, 0.02], [0.5, 0.98]]))[:, 0]
     assert s[0] > 0.95 and s[1] < 0.05
+
+
+def test_texel_size_is_measured_along_both_axes():
+    skin = pytest.importorskip("trackb_skin")
+    xyz = np.array([[[0, 0, 0], [0.02, 0, 0], [0, 0.03, 0]]])  # 20 mm over 100 texels, 30 mm over 50 texels
+    px = np.array([[[5.0, 5], [105, 5], [5, 55]]])
+    assert np.allclose(skin.texel_size_mm(xyz, px), [[0.2, 0.6]])
+
+
+def test_body_skin_keeps_fine_detail_at_the_seam(tmp_path):
+    """Regression: the body was smooth below the seam, so the neck's skin texture ended in a visible line."""
+    skin = pytest.importorskip("trackb_skin")
+    fr = types.SimpleNamespace(split=lambda p: (np.arctan2(p[:, 1], p[:, 0]), np.full(len(p), .05), p[:, 2] * 0 - .02))
+    v = np.array([[0, 0, 0], [0.1, 0, 0], [0.1, 0.1, 0], [0, 0.1, 0]], float)
+    uv = np.array([[0, 0], [1, 0], [1, 1], [0, 1]], float)
+    t = np.array([[0, 1, 2], [0, 2, 3]])
+    th = np.linspace(-3, 3, 200)
+    vals = {"albedo": np.tile([0.45, 0.25, 0.17], (200, 1)), **{k: np.full((200, 1), x) for k, x in skin.TARGET.items()}}
+    skin.paint_body(v, t, uv[t], np.full((127, 3), 5.0), fr, th, vals, str(tmp_path), 1024)
+    import cv2
+    lab = skin.c.lin_to_lab(skin.read_map(str(tmp_path / "body_albedo.png"), True))[..., 0]
+    ppm = 1024 / 100
+    band = cv2.GaussianBlur(lab, (0, 0), 0.7 * ppm) - cv2.GaussianBlur(lab, (0, 0), 1.4 * ppm)
+    assert 0.1 < band[50:-50, 50:-50].std() < 0.3  # Gate 1 neck: 0.17
+    n = cv2.imread(str(tmp_path / "body_macro_normal.png"), -1)[..., ::-1] / 65535 * 2 - 1
+    tilt = np.degrees(np.arccos(np.clip(n[..., 2], -1, 1)))
+    assert 0.2 < np.median(tilt) < 5

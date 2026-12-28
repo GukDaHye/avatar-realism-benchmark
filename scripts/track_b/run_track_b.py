@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Track B, one command from the Mac (stdlib only): SAM 3D Body -> MHR -> A-pose -> Gate 1 head -> /verify.
 
-    python3 scripts/track_b/run_track_b.py [--from prepare|infer|pose|stitch|distortion|verify] [--check-only]
+    python3 scripts/track_b/run_track_b.py [--from prepare|infer|pose|stitch|distortion|verify|compare] [--check-only]
 
 Exit code 0: all artifacts were produced (NOT a gate verdict). 3: the Hugging Face repos are still gated; then
 outputs/track_b/BLOCKED_HF_GATED.json is written after the environment check and the unit tests. Nothing replaces
@@ -21,7 +21,9 @@ ENV = {**os.environ, "REMOTE_ROOT": REMOTE, "REMOTE_HOST": HOST}
 BPY = "/home/higgs-ai/project/3d_poc/.venv-blender/bin/python"
 D, P, PY = "outputs/track_b", "scripts/remote/track_b", ".venv-sam3d/bin/python"
 NAMES = ("fitted", "loose")
-STAGES = ["prepare", "infer", "pose", "stitch", "distortion", "verify"]
+STAGES = ["prepare", "infer", "pose", "stitch", "distortion", "verify", "compare"]
+GATE1_RENDERS = os.environ.get("GATE1_RENDERS", "/Users/dahye/orca/projects/avatar-realism-benchmark/outputs/gate1/"
+                               "verify/renders")  # the local frozen folder; the remote copy is older
 DETECTOR = "tmp/weights/model_final_f05665.pkl"
 DETECTOR_URL = ("https://dl.fbaipublicfiles.com/detectron2/ViTDet/COCO/cascade_mask_rcnn_vitdet_h/f328730692/"
                 "model_final_f05665.pkl")
@@ -104,6 +106,7 @@ def main():
     ap.add_argument("--check-only", action="store_true", help="only report Hugging Face access")
     ap.add_argument("--fov", choices=["default", "moge2"], default="default",
                     help="moge2: optional FOV estimator, weights CC BY-NC-SA 4.0 (non-commercial only)")
+    ap.add_argument("--samples", type=int, help="quick preview; omit for the submitted /verify renders")
     a = ap.parse_args()
     todo = STAGES[STAGES.index(a.start):]
     run(["scripts/sync_remote.sh", "push"])
@@ -120,6 +123,7 @@ def main():
     stale = f"{ROOT}/{D}/BLOCKED_HF_GATED.json"
     if os.path.exists(stale):
         os.remove(stale)
+    remote(f"rm -f {D}/BLOCKED_HF_GATED.json")  # otherwise pull() brings it back
 
     repo, t0 = access["selected_repo"], time.time()
     raw = lambda n: f"{D}/raw_mhr_{n}"
@@ -134,18 +138,23 @@ def main():
             print(f"== {stage} {n}", flush=True)
             remote(gpu(f"{stage}_{n}", f"{PY} {P}/run_sam3d_body.py --stage {stage} --image {image(n)} --out {raw(n)} "
                                        f"--repo {repo} --detector-dir tmp/weights --fov {a.fov}"))
-    # CPU stages: both bodies at the same time, except the writes to stitch_metrics.json.
+    # CPU stages. Bodies are independent, so each stage handles both at the same time; one failure fails the stage.
+    both = lambda cmds: "pids=; " + " ".join(f"( {c} ) & pids=\"$pids $!\";" for c in cmds) + \
+        " r=0; for p in $pids; do wait $p || r=1; done; exit $r"
     if "pose" in todo:
-        remote(" && ".join(f"CUDA_VISIBLE_DEVICES= {PY} {P}/normalize_apose_and_stitch.py --stage pose --name {n} --out {D}"
-                           for n in NAMES))
-    if "stitch" in todo:
-        remote(" && ".join(f"{BPY} {P}/normalize_apose_and_stitch.py --stage stitch --name {n} --out {D}" for n in NAMES))
+        remote(both(f"CUDA_VISIBLE_DEVICES= {PY} {P}/normalize_apose_and_stitch.py --stage pose --name {n} --out {D}"
+                    for n in NAMES))
+    cmds = [f"{BPY} {P}/normalize_apose_and_stitch.py --stage stitch --name {n} --out {D}" for n in NAMES
+            if "stitch" in todo]
     if "distortion" in todo:
-        remote(f"CUDA_VISIBLE_DEVICES= {PY} {P}/measure_body_distortion.py --dir {D}")
+        cmds.append(f"CUDA_VISIBLE_DEVICES= {PY} {P}/measure_body_distortion.py --dir {D}")
+    if cmds:
+        remote(both(cmds))
     pull("")
 
     distortion, stitch = load("body_distortion_metrics.json"), load("stitch_metrics.json")
     vram = {f"{s}_{n}": load(f"vram_{s}_{n}.json") for s in ("prepare", "infer") for n in NAMES}
+    jobs = []  # both /verify runs at once: transfers and CPU metrics overlap, the GPU lock serialises the renders
     for n in NAMES if "verify" in todo else ():
         info = load(f"raw_mhr_{n}/inference.json")
         own = {k: v for k, v in vram.items() if k.endswith(n)}
@@ -153,8 +162,21 @@ def main():
             "peak_vram_gb": max(v["peak_vram_gb"] for v in own.values()), "inference_time_sec": info["inference_time_sec"],
             "model": info["model"], "model_load_sec": info["model_load_sec"], "vram_stages": own,
             "stitch": stitch[n], "body_distortion_metrics": distortion})
-        run([sys.executable, "scripts/verify.py", "--input", f"{D}/track_b_{n}.blend", "--textures", f"{D}/textures_{n}",
-             "--mode", "full", "--out", f"{D}/verify_{n}", "--extra-metrics", f"{D}/stage_metrics_{n}.json"])
+        jobs.append(subprocess.Popen(
+            [sys.executable, "scripts/verify.py", "--input", f"{D}/track_b_{n}.blend", "--textures", f"{D}/textures_{n}",
+             "--mode", "full", "--out", f"{D}/verify_{n}", "--extra-metrics", f"{D}/stage_metrics_{n}.json",
+             *(["--samples", str(a.samples)] if a.samples else [])], cwd=ROOT, env=ENV))
+    if any([j.wait() for j in jobs]):
+        sys.exit("/verify failed")
+    if "compare" in todo:
+        remote("mkdir -p tmp/compare/gate1")
+        run(["rsync", "-a", "--delete", f"{GATE1_RENDERS}/", f"{HOST}:{REMOTE}/tmp/compare/gate1/"])
+        for n in NAMES:
+            run(["rsync", "-a", "--delete", f"{D}/verify_{n}", f"{HOST}:{REMOTE}/tmp/compare/"])
+        remote(both(f"CUDA_VISIBLE_DEVICES= {PY} scripts/track_b/compare_views.py --name {n} --photo {image(n)} "
+                    f"--verify tmp/compare/verify_{n} --gate1-renders tmp/compare/gate1" for n in NAMES))
+        for n in NAMES:
+            run(["rsync", "-a", "--exclude=renders", f"{HOST}:{REMOTE}/tmp/compare/verify_{n}", f"{D}/"])
     print(f"\nTrack B artifacts in {D} ({time.time() - t0:.0f} s). Artifacts only. No gate verdict.")
     return 0
 

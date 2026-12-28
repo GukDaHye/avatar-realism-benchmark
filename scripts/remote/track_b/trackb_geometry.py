@@ -16,6 +16,9 @@ J = {"pelvis": 1, "l_hip": 2, "l_knee": 3, "l_ankle": 4, "r_hip": 18, "r_knee": 
 N_PARAMS, BONE_LENGTH_START = 204, 130
 P = {"r_uparm_twist": 33, "r_uparm_ry": 34, "r_uparm_rz": 35, "r_elbow_bend": 36,
      "l_uparm_twist": 43, "l_uparm_ry": 44, "l_uparm_rz": 45, "l_elbow_bend": 46}
+# Per leg: hip twist, hip abduction, hip flexion, knee, foot yaw, pitch, roll. Foot joints: ankle base, subtalar, ball.
+LEG = {"r": (50, 51, 52, 53, 54, 55, 126), "l": (59, 60, 61, 62, 63, 64, 122)}
+FOOT = {"l": (5, 6, 8), "r": (21, 22, 24)}
 
 
 def mhr_to_blender(p):
@@ -44,8 +47,12 @@ def canonical_pose_params(predicted):
     return out
 
 
-def solve_apose_params(params, joints_fn, abduction_deg=38.0, elbow_flex_deg=12.0):
-    """Set shoulder and elbow angles so that the upper arms are abducted by abduction_deg in the frontal plane.
+def solve_apose_params(params, joints_fn, abduction_deg=38.0, elbow_flex_deg=12.0, leg_deg=2.6, leg_back_deg=2.0):
+    """Upper arms abducted by abduction_deg in the frontal plane; straight legs leg_deg from vertical, flat feet.
+
+    With all angles at zero MHR spreads its legs by about 7 degrees and leans the thighs back, so legs are solved too:
+    hip -> ankle points leg_deg outwards and leg_back_deg backwards (relaxed standing), the knee lies on that line in
+    side view, and the foot keeps the orientation it has in the rig's rest pose, where the sole is flat.
 
     joints_fn(params) returns the 127 joints in the Blender frame. Each side is solved on its own.
     """
@@ -67,6 +74,24 @@ def solve_apose_params(params, joints_fn, abduction_deg=38.0, elbow_flex_deg=12.
         def jacobian(x):  # absolute step: scipy's relative one collapses to 1e-8 at x = 0, below float32 noise
             return np.stack([(residual(x + d) - residual(x - d)) / 0.02 for d in np.eye(4) * 0.01], 1)
         params[idx] = least_squares(residual, np.zeros(4), jac=jacobian, max_nfev=20).x
+    rest = joints_fn(params)
+    for side, sx in (("r", -1.0), ("l", 1.0)):
+        idx, (f0, f1, f2) = list(LEG[side]), FOOT[side]
+        leg = _unit(np.array([sx * np.tan(np.radians(leg_deg)), np.tan(np.radians(leg_back_deg)), -1.0]))
+        foot = lambda j: np.concatenate([_unit(j[f1] - j[f0]), _unit(j[f2] - j[f0])])
+
+        def leg_residual(x):
+            q = params.copy()
+            q[idx] = x
+            j = joints_fn(q)
+            h, k, a_ = (j[J[f"{side}_{n}"]] for n in ("hip", "knee", "ankle"))
+            along = _unit(a_ - h)
+            bend = _unit(k - h)[1] - along[1]
+            return np.concatenate([along - leg, [bend], foot(j) - foot(rest), 2e-3 * x])
+
+        def leg_jacobian(x):
+            return np.stack([(leg_residual(x + d) - leg_residual(x - d)) / 0.02 for d in np.eye(7) * 0.01], 1)
+        params[idx] = least_squares(leg_residual, np.zeros(7), jac=leg_jacobian, max_nfev=30).x
     return params
 
 
@@ -85,12 +110,18 @@ def apose_metrics(verts, joints):
         out[f"{s}_arm_forward_deg"] = float(np.degrees(np.arcsin(np.clip(-d[1], -1, 1))))
         fa = _unit(j[f"{s}_wrist"] - j[f"{s}_elbow"])
         out[f"{s}_elbow_flex_deg"] = float(np.degrees(np.arccos(np.clip(d @ fa, -1, 1))))
+        leg = _unit(j[f"{s}_ankle"] - j[f"{s}_hip"])
+        thigh = _unit(j[f"{s}_knee"] - j[f"{s}_hip"])
+        out[f"{s}_leg_abduction_deg"] = float(np.degrees(np.arctan2(leg[0] * (1 if s == "l" else -1), -leg[2])))
+        out[f"{s}_leg_back_deg"] = float(np.degrees(np.arctan2(leg[1], -leg[2])))
+        out[f"{s}_thigh_back_deg"] = float(np.degrees(np.arctan2(thigh[1], -thigh[2])))
         foot = verts[np.linalg.norm(verts[:, :2] - j[f"{s}_ankle"][:2], axis=1) < 0.15]
         out[f"{s}_foot_lowest_mm"] = float(foot[:, 2].min() * 1000) if len(foot) else None
     up = _unit(j["neck"] - j["pelvis"])
     out["spine_lateral_tilt_deg"] = float(np.degrees(np.arctan2(up[0], up[2])))
     out["spine_sagittal_tilt_deg"] = float(np.degrees(np.arctan2(-up[1], up[2])))
     mirror = lambda p: p * [-1, 1, 1]
+    out["ankle_spacing_cm"] = float(100 * np.linalg.norm(j["l_ankle"] - j["r_ankle"]))
     out["max_left_right_joint_asymmetry_mm"] = float(1000 * max(
         np.linalg.norm(j[f"l_{n}"] - mirror(j[f"r_{n}"])) for n in ("hip", "knee", "ankle", "shoulder", "elbow", "wrist")))
     hips = j["l_hip"] - j["r_hip"]
