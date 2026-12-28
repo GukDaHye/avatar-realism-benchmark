@@ -17,3 +17,6 @@ vendor/
 
 # Generated artifacts stay on disk only
 outputs/
+
+# Track B project-local compiler
+.toolchain/
