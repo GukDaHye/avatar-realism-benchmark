@@ -30,5 +30,5 @@ Exit code 0 means the artifacts exist. **Do not declare a gate PASS.** Report th
 - `peak_vram_gb` and `residual_vram_delta_mib` are whole-GPU values, so other users' jobs count. `residual_excluding_foreign_mib` and `vram.own_process_peak_mib` isolate this run; `vram.foreign_processes` lists the others.
 - `neck_seam_gap_mm`: 0 when head and body are one connected mesh, otherwise the largest distance between the two open neck rings. `null` with `neck.error` means the rings were not found.
 - `neck_color_delta_e`: worst 15° sector, base colour without lighting. On a single mesh the seam is a material boundary, else the narrowest neck section (check `neck.seam_location`); set the real height with `--neck-z`.
-- `spec_range_check`: `in_range: null` means the input is driven by a texture or nodes and was not evaluated.
+- `spec_range_check`: a texture-driven scalar input is sampled at the mesh vertices of its material; `in_range` is true when its p1–p99 lies in the spec range (±0.002). `in_range: null` means it could not be evaluated. The iris has no spec zone and is not checked.
 - `extra-metrics` may supply `peak_vram_gb`, `inference_time_sec`, `body_distortion_metrics`. The highest VRAM peak across stages is reported.

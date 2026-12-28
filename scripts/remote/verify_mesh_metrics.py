@@ -27,8 +27,9 @@ INPUTS = {"base_color": "Base Color", "roughness": "Roughness", "ior": "IOR", "n
           "sheen_weight": "Sheen Weight", "sheen_tint": "Sheen Tint", "sheen_roughness": "Sheen Roughness",
           "coat_weight": "Coat Weight", "coat_roughness": "Coat Roughness",
           "transmission_weight": "Transmission Weight", "metallic": "Metallic"}
-ZONES = [("eyeball_cornea", r"cornea"), ("eyeball_sclera", r"sclera|eyeball|(^|[^a-z])eyes?($|[^a-z])"),
-         ("iris", r"iris|pupil"), ("mouth_interior", r"teeth|gum|tongue|mouth"),
+ZONES = [("eyeball_cornea", r"cornea"), ("iris", r"iris|pupil"),
+         ("eyeball_sclera", r"sclera|eyeball|(^|[^a-z])eyes?($|[^a-z])"),
+         ("mouth_interior", r"teeth|gum|tongue|mouth"),
          ("lips", r"(^|[^a-z])lips?($|[^a-z])"), ("scalp_bald", r"scalp"),
          ("facial_skin", r"skin|face|head|body|neck")]
 
@@ -216,6 +217,40 @@ def neck_colour(seam, v):
             "definition": "max over 15-degree sectors of dE2000 between mean albedo within 15 mm above and below"}
 
 
+def sample_input(material, socket):
+    """Values an image texture gives a scalar shader input on the surface that uses it (at the vertices).
+
+    Only for a data image wired straight into the input; returns None for anything more complex.
+    """
+    mat = bpy.data.materials[material]
+    out = []
+    for node in principled_nodes(mat.node_tree):
+        link = node.inputs[socket].links
+        src = link[0].from_node if link else None
+        if not src or src.type != "TEX_IMAGE" or not src.image or src.inputs["Vector"].is_linked \
+                or link[0].from_socket.name != "Color" or src.image.colorspace_settings.name != "Non-Color":
+            return None
+        w, h = src.image.size
+        px = np.empty(w * h * src.image.channels, np.float32)
+        src.image.pixels.foreach_get(px)
+        px = px.reshape(h, w, -1)[..., 0]
+        for ob in vc.render_meshes():
+            slots = [i for i, s in enumerate(ob.material_slots) if s.material == mat]
+            layer = next((u for u in ob.data.uv_layers if u.active_render), None)
+            if not slots or not layer:
+                continue
+            _, _, m, loops = vc.mesh_arrays(ob)
+            uv = np.empty(len(ob.data.loops) * 2, np.float32)
+            layer.uv.foreach_get("vector", uv)
+            q = uv.reshape(-1, 2)[loops[np.isin(m, slots)].ravel()]
+            out.append(px[np.clip((q[:, 1] * h).astype(int), 0, h - 1), np.clip((q[:, 0] * w).astype(int), 0, w - 1)])
+    if not out:
+        return None
+    x = np.concatenate(out)
+    return {"p1": round(float(np.percentile(x, 1)), 4), "mean": round(float(x.mean()), 4),
+            "p99": round(float(np.percentile(x, 99)), 4), "samples": int(len(x))}
+
+
 def spec_ranges(materials, spec):
     rows = []
     zones = dict(spec.get("pbr_zones", {}))
@@ -232,9 +267,15 @@ def spec_ranges(materials, spec):
                 if want is None or key not in sh:
                     continue
                 lo, hi = want if isinstance(want, list) else (want, want)
-                val = sh[key]
+                val, ok = sh[key], None
+                if isinstance(val, dict):
+                    val = {**val, "measured": sample_input(name, INPUTS[key])}
+                    if val["measured"]:
+                        ok = bool(lo - 0.002 <= val["measured"]["p1"] and val["measured"]["p99"] <= hi + 0.002)
+                else:
+                    ok = bool(lo - 1e-4 <= val <= hi + 1e-4)
                 rows.append({"material": name, "zone": m["zone"], "input": key, "spec": [lo, hi], "value": val,
-                             "in_range": None if isinstance(val, dict) else bool(lo - 1e-4 <= val <= hi + 1e-4)})
+                             "in_range": ok})
     return rows
 
 

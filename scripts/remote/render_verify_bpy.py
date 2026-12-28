@@ -58,7 +58,7 @@ def plan(mode, an, neck_z):
         for n in ("front", "left45"):
             add("neck_closeup", n, ANGLES[n], (ex, ey + 0.085, z), (1179, 1572), 7.9)
     rx, ry, rz = an["eye_right"]
-    add("detail_crop", "right_cheek_eye_nose", -25, (rx + 0.003, ry, rz - 0.017), (1512, 1512), 18.0)
+    add("detail_crop", "right_cheek_eye_nose", -25, (rx + 0.001, ry, rz - 0.023), (1512, 1512), 18.0)
     return shots
 
 
