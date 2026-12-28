@@ -14,3 +14,6 @@ tmp/
 checkpoints/
 models/
 vendor/
+
+# Generated artifacts stay on disk only
+outputs/
