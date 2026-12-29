@@ -54,6 +54,15 @@ All tracks consume the **exact same Gate 1 preprocessed outputs** and are fitted
 
 ---
 
+### 2.3 Mode 1 (Front-only) vs Mode 2 (Front + Back) Additional Rubric
+Every completed track is evaluated in BOTH **Mode 1 (`front_only`)** and **Mode 2 (`front_back`)** using `full_back` (180°) renders + quantitative metrics:
+| Metric / Criterion | Target / Evaluation Scope |
+|---|---|
+| **Back-Side Structural Details (`full_back` 180°)** | Blazer: center-back seam, princess seams, center back vent (slit); Skirt: concealed center-back zipper, waist darts, back kick slit; Shirt: back shoulder yoke, center box pleat, natural wrinkles |
+| **Front/Back Side-Seam Continuity (`side_seam_delta_e`)** | Lab ΔE2000 across left/right side seam boundary (`<= 3.5` good, `<= 2.0` excellent) + visual pattern alignment (houndstooth weave continuity!) |
+| **Incremental Cost (Time & VRAM)** | Log exact Δ Cold/Warm time (s) and Δ Peak VRAM (GB) for Mode 2 vs Mode 1 |
+| **Production UX Verdict** | Evidence-backed judgment on whether Mode 2 visual gain justifies asking users to photograph both front & back |
+
 ## Track D (Optional Control — `SAM 3D Objects`) Rule
 - If `facebook/sam-3d-objects` gated approval is absent or environment conflict is severe, **DO NOT BLOCK**. Document exact reason & HTTP/error evidence and mark Track D as `SKIP` in Gate 2 and Phase 3 reports.
 

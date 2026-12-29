@@ -3,11 +3,17 @@
 > Prior benchmark archive: `avatar-realism-benchmark` is preserved at git tag `v1-avatar-realism-benchmark` (`reports/final_comparison.md`, `specs/skin_spec.json`). Its fixed Track A GNM mannequin (`GNM Head + GNM Body`, Apache 2.0, 37,105 verts) is staged at `assets/avatar/gnm_mannequin.{glb,blend}` + `gnm_mannequin_params.{json,npz}`.
 
 ## 1. Mission & Role Separation
-- **Goal:** Benchmark single-image 2D-to-3D photorealistic garment conversion & auto-fitting on the fixed GNM mannequin (`assets/avatar/gnm_mannequin.*`) at full H200 precision across:
+- **Goal:** Benchmark single-image (Mode 1: Front-only) vs dual-image (Mode 2: Front + Back) 2D-to-3D photorealistic garment conversion & auto-fitting on the fixed GNM mannequin (`assets/avatar/gnm_mannequin.*`) at full H200 precision across:
   - **Track A:** `TRELLIS.2-4B` full PBR (both `1024³` and `1536³` resolutions; O-Voxel open surfaces; audit `nvdiffrast`-free extraction feasibility)
   - **Track B:** `SwiftTailor` (`Qualcomm-AI-research/garment-gen` PatternMaker + GarmentSewer 2D→3D sewn patterns + de-lighted photo UV projection & back completion + fabric PBR)
   - **Track C:** `GNM Standard Garment Templates` (silhouette length/width deformation on GNM Body base templates + de-lighted photo PBR projection)
   - **Track D (Optional Control):** `SAM 3D Objects` (`facebook/sam-3d-objects` — non-blocking; if gated/unavailable, log reason and `SKIP`)
+- **Two-Mode Experimental Matrix (Mode 1 vs Mode 2):**
+  - **Mode 1 (`front_only`):** Front photo only (`garment_top_blazer.png`, `garment_bottom_skirt.png`, `garment_wrinkled_photo.png`); back side inferred/synthesized.
+  - **Mode 2 (`front_back`):** Front + Back photos (`*_back.png` all 3 staged in `assets/samples/`). First inspect whether each model natively supports multi-view (front+back) geometry conditioning; if single-image-only, do NOT hack fake APIs — run `SAM 2` back segmentation + De-lighting, refine back silhouette, and project/bake back-panel UV texture & PBR seamlessly across side seams (`side_seam_delta_e`).
+- **Deferred Remote Cleanup Rule (CRITICAL):**
+  - DO NOT delete `/home/higgs/garment-bench`, `/tmp/gpu_garment.lock`, or the `garment-bench-temp` SSH key after Mode 1 finishes!
+  - Execute remote cleanup ONLY at the very end of Phase 3 AFTER BOTH Mode 1 AND Mode 2 experiments, the combined Mode 1 vs Mode 2 comparison report, and local integrity verification have ALL completed!
 - **Role Separation (STRICT):**
   - **Orchestrator & Verifier (Neon):** Owns specs (`CLAUDE.md`, `specs/garment_contract.json`, `specs/eval_rubric.md`), dispatches Builder tasks, performs independent numerical & visual grading, runs dependency license audit, writes final report & executes verified cleanup.
   - **Builder (Claude Code):** Implements code, isolated H200 envs, portable Blender (`bpy`), rendering, and `/verify` captures. **NEVER self-certify Gate PASS.** Only report factual metrics, artifact paths, and observed issues.
@@ -41,17 +47,17 @@
 
 ## 4. Fixed Inputs (Immutable)
 - Mannequin: `assets/avatar/gnm_mannequin.{glb,blend}` + `assets/avatar/gnm_mannequin_params.{json,npz}` (GNM Body: 37,105 verts, 1m scale, glTF Y-up/+Z front → Blender +Z up/-Y front, canonical 38° A-Pose; supports `base` and `max_weight_shoulder` body presets via `gnm_body.npz`).
-- Garment photos:
-  1. `assets/samples/garment_top_blazer.png` (slot: `outer`, structured navy wool blazer on wooden hanger)
-  2. `assets/samples/garment_bottom_skirt.png` (slot: `skirt`, flat-lay houndstooth tweed midi pencil skirt)
-  3. `assets/samples/garment_wrinkled_photo.png` (slot: `top`, wrinkled sage cotton button-down shirt on hardwood floor with indoor lighting)
+- Garment photos (Mode 1 Front + Mode 2 Back — all 6 staged & immutable):
+  1. `assets/samples/garment_top_blazer.png` & `garment_top_blazer_back.png` (slot: `outer`, structured navy wool blazer on wooden hanger; back features center-back seam, princess seams, single center back vent)
+  2. `assets/samples/garment_bottom_skirt.png` & `garment_bottom_skirt_back.png` (slot: `skirt`, flat-lay houndstooth tweed midi pencil skirt; back features center-back seam, concealed back zipper, waist darts, back kick vent/slit)
+  3. `assets/samples/garment_wrinkled_photo.png` & `garment_wrinkled_photo_back.png` (slot: `top`, wrinkled sage cotton button-down shirt on hardwood floor; back features shoulder yoke, box pleat, natural wrinkles)
 
 ## 5. Verification Contract (`/verify`)
 - Every Gate 1 and Gate 2 garment candidate MUST pass through `/verify` producing `metrics.json` + `contact_sheet.png` + individual renders:
-  1. **Quantitative Checks:** `peak_vram_gb`, `cold_start_sec`, `warm_infer_sec`, `raw_poly_count`, `web_poly_count` (decimated target `<= 25,000` tris for 30fps web), `clipping_pct_base` (`< 0.3%`), `clipping_pct_max` (`< 0.3%`), `temp_input_residuals` (`== 0`), `pbr_channels` (`base_color`, `normal`, `roughness`, `sheen`), `roughness_median` (anti-plastic matte fabric range `0.70–0.95`), `isolation_clean` (zero files created outside `/home/higgs/garment-bench` such as `~/.cache/huggingface`), `license_tags`.
+  1. **Quantitative Checks:** `peak_vram_gb`, `cold_start_sec`, `warm_infer_sec`, `raw_poly_count`, `web_poly_count` (decimated target `<= 25,000` tris for 30fps web), `clipping_pct_base` (`< 0.3%`), `clipping_pct_max` (`< 0.3%`), `side_seam_delta_e` (front/back side-seam Lab ΔE2000 continuity), `temp_input_residuals` (`== 0`), `pbr_channels` (`base_color`, `normal`, `roughness`, `sheen`), `roughness_median` (anti-plastic matte fabric range `0.70–0.95`), `isolation_clean` (zero files created outside `/home/higgs/garment-bench` such as `~/.cache/huggingface`), `license_tags`.
   2. **Visual Checks (GNM Mannequin Wearing Garment):**
      - Neutral 5600K studio HDRI, **ACES Filmic / ACES 2.0** (+0.75 EV calibrated), **FOV 40°** (within 35–45°), Cycles GPU (no denoise or subtle clean SPP).
-     - Views: **Full Body 4 Angles** (`front` 0°, `left45` -45°, `right45` +45°, `side` +90°, plus `back` 180° for back-side garment completion!), **Lapel / Fabric Close-up** (checking weave normal, matte roughness, buttons/collar/open openings), and **Max Body Slider Comparison** (`base` vs `max_weight_shoulder` side-by-side to visually confirm zero clipping!).
+     - Views: **Full Body 5 Angles** (`front` 0°, `left45` -45°, `right45` +45°, `side` +90°, **mandatory `back` 180°**), **Lapel / Fabric Close-up** (checking weave normal, matte roughness, buttons/collar/open openings), and **Max Body Slider Comparison** (`base` vs `max_weight_shoulder` side-by-side to visually confirm zero clipping!).
 
 ## 6. Failure Recovery & Self-Update Rule
 - **Max 3 attempts per Gate.** If the same defect persists for 2 consecutive attempts, STOP patching, discard the flawed module, redesign cleanly from root cause, and run Attempt 3.

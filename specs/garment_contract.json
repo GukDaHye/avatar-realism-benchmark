@@ -53,7 +53,8 @@
       "solidify_thickness_mm": 1.5,
       "open_boundaries": ["collar", "left_cuff", "right_cuff", "bottom_hem"],
       "body_mask_zones": ["torso_upper", "upper_arms"],
-      "sample_asset": "assets/samples/garment_wrinkled_photo.png"
+      "sample_asset": "assets/samples/garment_wrinkled_photo.png",
+      "sample_asset_back": "assets/samples/garment_wrinkled_photo_back.png"
     },
     "outer": {
       "description": "Blazers, jackets, coats worn over tops",
@@ -62,7 +63,8 @@
       "solidify_thickness_mm": 2.8,
       "open_boundaries": ["collar_lapel", "left_cuff", "right_cuff", "bottom_hem"],
       "body_mask_zones": ["torso_upper", "upper_arms", "forearms_partial"],
-      "sample_asset": "assets/samples/garment_top_blazer.png"
+      "sample_asset": "assets/samples/garment_top_blazer.png",
+      "sample_asset_back": "assets/samples/garment_top_blazer_back.png"
     },
     "bottom": {
       "description": "Trousers, pants, shorts",
@@ -79,7 +81,8 @@
       "solidify_thickness_mm": 2.0,
       "open_boundaries": ["waistband", "bottom_hem"],
       "body_mask_zones": ["pelvis", "thighs_upper"],
-      "sample_asset": "assets/samples/garment_bottom_skirt.png"
+      "sample_asset": "assets/samples/garment_bottom_skirt.png",
+      "sample_asset_back": "assets/samples/garment_bottom_skirt_back.png"
     }
   },
   "pbr_fabric_standards": {
