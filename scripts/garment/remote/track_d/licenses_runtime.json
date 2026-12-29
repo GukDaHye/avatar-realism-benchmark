@@ -1,0 +1,11 @@
+[
+ {"name": "facebook/sam-3d-objects (code and weights)", "license": "SAM License (custom, commercial use allowed; no military/ITAR/sanctioned use)", "notes": "gated on Hugging Face"},
+ {"name": "Ruicheng/moge-vitl (MoGe v1 weights, pointmap)", "license": "MIT", "notes": "not MoGe-2"},
+ {"name": "microsoft/MoGe (code)", "license": "MIT"},
+ {"name": "facebookresearch/dinov2 (code and weights)", "license": "Apache-2.0"},
+ {"name": "PyTorch3D", "license": "BSD-3-Clause"},
+ {"name": "spconv", "license": "Apache-2.0"},
+ {"name": "FlashAttention", "license": "BSD-3-Clause"},
+ {"name": "NVIDIA Kaolin 0.17 / FlexiCubes files", "license": "Apache-2.0"},
+ {"name": "xatlas, Open3D, trimesh (texture bake)", "license": "MIT"}
+]
