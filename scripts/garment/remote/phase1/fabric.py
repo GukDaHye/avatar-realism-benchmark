@@ -93,7 +93,7 @@ def file_image(path, srgb):
     return im
 
 
-def make(name, fabric, atlas_uv, base=None, normal=None, colours=None):
+def make(name, fabric, atlas_uv, base=None, normal=None, colours=None, detail=False):
     """base, normal: images on the atlas layer (photo projection or model texture); otherwise the weave tile is used."""
     f = FABRICS[fabric]
     col, rough, nrm = weave(fabric, colours or f["fallback"])
@@ -121,6 +121,15 @@ def make(name, fabric, atlas_uv, base=None, normal=None, colours=None):
     nm.uv_map = atlas_uv if normal else FABRIC_UV
     L(tex(normal, atlas_uv) if normal else tex(image(f"{name}_normal", nrm, False), FABRIC_UV), nm.inputs["Color"])
     L(nm.outputs[0], b.inputs["Normal"])
+    if normal and detail:  # atlas normal + weave tile - surface normal; not exportable to glTF
+        weave_nm, geo = N("ShaderNodeNormalMap"), N("ShaderNodeNewGeometry")
+        weave_nm.uv_map = FABRIC_UV
+        L(tex(image(f"{name}_weave_normal", nrm, False), FABRIC_UV), weave_nm.inputs["Color"])
+        add, sub, unit = (N("ShaderNodeVectorMath") for _ in range(3))
+        add.operation, sub.operation, unit.operation = "ADD", "SUBTRACT", "NORMALIZE"
+        L(nm.outputs[0], add.inputs[0]), L(weave_nm.outputs[0], add.inputs[1])
+        L(add.outputs[0], sub.inputs[0]), L(geo.outputs["Normal"], sub.inputs[1])
+        L(sub.outputs[0], unit.inputs[0]), L(unit.outputs[0], b.inputs["Normal"])
     return m
 
 

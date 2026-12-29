@@ -6,6 +6,9 @@
 
 Writes next to --out-blend: <name>_extra.json (input of /verify --extra-metrics, with body_mask) and <name>_fit_report.json.
 --textures-dir: base_color.png and optionally normal.png on the mesh's own UV layer.
+--template tpl.npz instead of --raw-mesh (Track C): a clean cloth already built on the base mannequin, with its own web mesh. The repair and
+mapping steps for scan-like meshes are skipped (they would delete folded lapels as inner walls); push-out, max body, thickness, materials,
+body mask and export are the same code.
 --keep-existing-materials: base colour (and normal) images of the raw file. Roughness and sheen always follow the contract.
 """
 import argparse
@@ -235,6 +238,52 @@ def solid(p, p_max, f, uvs, mat, thick, bnd_dir):
     return V, np.concatenate(F), a, b
 
 
+def load_template(path):
+    """tpl.npz: v, f, uv (corner), cloth_uv (corner, metres), main (vertex: True for the body of the garment, False for parts lying on it), web_*."""
+    z = np.load(path)
+    return [(mo.Mesh(z[k + "v"], z[k + "f"], z[k + "uv"]), z[k + "cloth_uv"], z[k + "main"]) for k in ("", "web_")]
+
+
+def weld(m, main):
+    """Joins seam vertices with identical positions; faces keep their order, so corner UVs stay valid."""
+    _, idx, inv = np.unique(np.round(m.v * 1e6).astype(np.int64), axis=0, return_index=True, return_inverse=True)
+    m.v, m.f = m.v[idx], inv.ravel()[m.f]
+    ok = (m.f[:, 0] != m.f[:, 1]) & (m.f[:, 1] != m.f[:, 2]) & (m.f[:, 0] != m.f[:, 2])
+    return main[idx], ok
+
+
+def push_layers(p, f, main, body, lo, start=None, log=None, big=None):
+    """Push-out for a garment with parts on top (collar, lapels, flaps): they ride on the cloth below, then keep clear of the skin themselves.
+    With big (the max body) the cloth is first carried over from body to big."""
+    out = p.copy()
+    for sel in (main, ~main):
+        ids = np.flatnonzero(sel)
+        if not len(ids):
+            continue
+        idx = np.full(len(p), -1)
+        idx[ids] = np.arange(len(ids))
+        g = idx[f[sel[f].all(1)]]
+        lg = log.setdefault("cloth" if sel is main else "parts", {})
+        if sel is main:
+            q = bf.to_max(p[ids], g, body, big, lo, log=lg) if big else bf.push_out(p[ids], g, body, lo, log=lg)
+        else:
+            q = p[ids] + bf.interpolate(p[main], (out - p)[main], p[ids], k=6)
+            q = bf.push_out(q, g, big or body, lo, log=lg)
+        out[ids] = q
+    return out
+
+
+def web_from(d, uvs, main, uv_names, bodies, lo, thick, limit):
+    """Web version of a template: its own coarser grid instead of a decimated copy."""
+    log = {}
+    p = push_layers(d.v, d.f, main, bodies[0], lo, log=log.setdefault("base", {}))
+    pm = push_layers(p, d.f, main, bodies[0], lo, log=log.setdefault("max", {}), big=bodies[1])
+    V, F, U, M = double_wall(d, uvs, uv_names, p, pm, thick)
+    if len(F) > limit:
+        raise SystemExit(f"template web mesh has {len(F)} triangles, more than {limit}")
+    return V, F, U, M, log
+
+
 def web_mesh(me, uv_names, full, full_max, bodies, lo, thick, limit):
     target = limit // 2 - 700
     while True:
@@ -249,6 +298,10 @@ def web_mesh(me, uv_names, full, full_max, bodies, lo, thick, limit):
     log = {}
     p = bf.push_out(d.v, d.f, bodies[0], lo, log=log.setdefault("base", {}))
     pm = bf.push_out(p + bf.interpolate(full, full_max - full, d.v), d.f, bodies[1], lo, log=log.setdefault("max", {}))
+    return *double_wall(d, uvs, uv_names, p, pm, thick), log
+
+
+def double_wall(d, uvs, uv_names, p, pm, thick):
     he = d.f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2)
     key = np.sort(he, 1)
     _, inv, cnt = np.unique(key, axis=0, return_inverse=True, return_counts=True)
@@ -261,7 +314,7 @@ def web_mesh(me, uv_names, full, full_max, bodies, lo, thick, limit):
         ua, ub = x[fi, ci], x[fi, (ci + 1) % 3]
         U[k] = np.concatenate([x, x[:, ::-1], np.stack([ub, ua, ua], 1), np.stack([ub, ua, ub], 1)])
     M = np.concatenate([d.mat, d.mat, d.mat[fi], d.mat[fi]])
-    return V, F, U, M, log
+    return V, F, U, M
 
 
 def build_object(name, v, v_max, f, uvs, mat, mats, active):
@@ -285,7 +338,8 @@ def build_object(name, v, v_max, f, uvs, mat, mats, active):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--raw-mesh", required=True)
+    ap.add_argument("--raw-mesh")
+    ap.add_argument("--template", help="tpl.npz of Track C; needs --textures-dir")
     ap.add_argument("--slot", choices=["top", "outer", "skirt", "bottom"], required=True)
     ap.add_argument("--fabric", choices=sorted(fb.FABRICS), required=True)
     ap.add_argument("--meta", required=True, help="garment_meta.json; cutouts/ next to it is used when present")
@@ -296,6 +350,8 @@ def main():
     g.add_argument("--keep-existing-materials", action="store_true")
     ap.add_argument("--licenses", help="JSON list of {name, license} of the conversion model, copied into the extra metrics")
     a = ap.parse_args()
+    if bool(a.raw_mesh) == bool(a.template) or (a.template and not a.textures_dir):
+        ap.error("give --raw-mesh, or --template with --textures-dir")
     if a.slot == "bottom":
         raise SystemExit("slot bottom (trousers) is in the contract, but no trousers are tested in this benchmark and leg fitting does not exist")
     t0 = time.time()
@@ -310,42 +366,60 @@ def main():
     os.makedirs(os.path.dirname(os.path.abspath(a.out_glb)), exist_ok=True)
     rep = {"garment": key, "slot": a.slot, "fabric": a.fabric, "gate_verdict": None}
 
-    m, raw_mats, raw_tris = mo.load(a.raw_mesh)
-    rep["raw"] = {"triangles": raw_tris, "after_cleaning": len(m.f), "vertices": len(m.v), "size_units": np.ptp(m.v, 0).round(4).tolist(), "boundary_loops": len(mo.rim_loops(m))}
-    if len(m.f) > BLEND_TRIS:
-        d = mo.decimate(mo.to_blender(m, "raw"), BLEND_TRIS)
-        m = mo.clean(mo.from_blender(d)[0])
-        rep["raw"]["reduced_to"] = len(m.f)
-    m = mo.outward(m)
-    if os.path.isfile(cut + "_mask.png"):
-        R, rep["axes"] = mo.find_axes(m, mo.photo_silhouette(cut + "_mask.png"), a.slot)
-        m.v = m.v @ R.T
+    if a.template:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        (m, cloth_uv, main_), (wm, wcloth_uv, wmain) = load_template(a.template)
+        raw_tris, raw_mats = len(m.f), []
+        tile = fb.FABRICS[a.fabric]["tile"]
+        main_, ok = weld(m, main_)
+        cloth_uv = cloth_uv[ok] / tile
+        m.f, m.uv, m.mat = m.f[ok], m.uv[ok], m.mat[ok]
+        wmain, ok = weld(wm, wmain)
+        wcloth_uv = wcloth_uv[ok] / tile
+        wm.f, wm.uv, wm.mat = wm.f[ok], wm.uv[ok], wm.mat[ok]
+        rep["raw"] = {"triangles": raw_tris, "source": "GNM template", "boundary_loops": len(mo.rim_loops(m))}
+        bodies = [bf.Body("base"), bf.Body(gc.MAX_KEY)]
+        rep["push_base"], rep["push_max"] = {}, {}
+        m.v = push_layers(m.v, m.f, main_, bodies[0], lo, log=rep["push_base"])
+        vmax = push_layers(m.v, m.f, main_, bodies[0], lo, log=rep["push_max"], big=bodies[1])
     else:
-        rep["axes"] = {"note": "no cutout mask next to the metadata: importer axes kept"}
-    m, frac, gone = mo.drop_inner_wall(m, 0.025 * np.ptp(m.v[:, 2]))
-    rep["double_wall"] = {"area_fraction_with_wall_behind": round(frac, 3), "inner_faces_removed": gone}
-    bodies = [bf.Body("base"), bf.Body(gc.MAX_KEY)]
-    if len(m.f) < 12000:  # too coarse to follow the body: split long edges evenly
-        me = mo.to_blender(m, "sub")
-        ob = bpy.data.objects.new("sub", me)
-        bpy.context.scene.collection.objects.link(ob)
-        s = ob.modifiers.new("s", "SUBSURF")
-        s.subdivision_type, s.levels = "SIMPLE", 1 if len(m.f) > 3000 else 2
-        m = mo.from_blender(bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())))[0]
-        rep["raw"]["subdivided_to"] = len(m.f)
+        m, raw_mats, raw_tris = mo.load(a.raw_mesh)
+        rep["raw"] = {"triangles": raw_tris, "after_cleaning": len(m.f), "vertices": len(m.v), "size_units": np.ptp(m.v, 0).round(4).tolist(), "boundary_loops": len(mo.rim_loops(m))}
+        if len(m.f) > BLEND_TRIS:
+            d = mo.decimate(mo.to_blender(m, "raw"), BLEND_TRIS)
+            m = mo.clean(mo.from_blender(d)[0])
+            rep["raw"]["reduced_to"] = len(m.f)
+        m = mo.outward(m)
+        if os.path.isfile(cut + "_mask.png"):
+            R, rep["axes"] = mo.find_axes(m, mo.photo_silhouette(cut + "_mask.png"), a.slot)
+            m.v = m.v @ R.T
+        else:
+            rep["axes"] = {"note": "no cutout mask next to the metadata: importer axes kept"}
+        m, frac, gone = mo.drop_inner_wall(m, 0.025 * np.ptp(m.v[:, 2]))
+        rep["double_wall"] = {"area_fraction_with_wall_behind": round(frac, 3), "inner_faces_removed": gone}
+        bodies = [bf.Body("base"), bf.Body(gc.MAX_KEY)]
+        if len(m.f) < 12000:  # too coarse to follow the body: split long edges evenly
+            me = mo.to_blender(m, "sub")
+            ob = bpy.data.objects.new("sub", me)
+            bpy.context.scene.collection.objects.link(ob)
+            s = ob.modifiers.new("s", "SUBSURF")
+            s.subdivision_type, s.levels = "SIMPLE", 1 if len(m.f) > 3000 else 2
+            m = mo.from_blender(bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())))[0]
+            rep["raw"]["subdivided_to"] = len(m.f)
 
-    w, label, sleeves = fit(m, meta, a.slot, spec, bodies[0], rep, cut + "_inner.png")
-    hi = spec["body_offset_mm"][1] / 1000
-    rep["push_base"], rep["push_max"] = {}, {}
-    m.v = bf.push_out(m.v, m.f, bodies[0], lo, contact_zone(m.v, bodies[0], a.slot), hi, log=rep["push_base"])
-    vmax = bf.to_max(m.v, m.f, bodies[0], bodies[1], lo, log=rep["push_max"])
+        w, label, sleeves = fit(m, meta, a.slot, spec, bodies[0], rep, cut + "_inner.png")
+        hi = spec["body_offset_mm"][1] / 1000
+        rep["push_base"], rep["push_max"] = {}, {}
+        m.v = bf.push_out(m.v, m.f, bodies[0], lo, contact_zone(m.v, bodies[0], a.slot), hi, log=rep["push_base"])
+        vmax = bf.to_max(m.v, m.f, bodies[0], bodies[1], lo, log=rep["push_max"])
     # Thickness grows along the face normals: they must point away from the body.
-    n, area = m.fn()
-    gap, d = bodies[0].gap(m.v[m.f].mean(1))
-    lab = mo.components(len(m.v), m.edges()[0])[m.f[:, 0]]
-    vote = np.bincount(lab, (n * d).sum(1) * area * (gap < 0.05))
-    mo.flip(m, vote[lab] < 0)
-    rep["components_flipped"] = int((vote < 0).sum())
+    if not a.template:  # template panels are already oriented
+        n, area = m.fn()
+        gap, d = bodies[0].gap(m.v[m.f].mean(1))
+        lab = mo.components(len(m.v), m.edges()[0])[m.f[:, 0]]
+        vote = np.bincount(lab, (n * d).sum(1) * area * (gap < 0.05))
+        mo.flip(m, vote[lab] < 0)
+        rep["components_flipped"] = int((vote < 0).sum())
 
     # Materials.
     used = np.unique(m.mat)
@@ -367,10 +441,14 @@ def main():
         base = [linked_image(raw_mats[i], "Base Color") for i in used]
         normal = [linked_image(raw_mats[i], "Normal") for i in used]
     atlas = m.uv is not None and any(base)
-    mats = [fb.make(f"{name}_{a.fabric}" + (f"_{i}" if len(used) > 1 else ""), a.fabric, "UVMap", b, k, colours) for i, (b, k) in enumerate(zip(base, normal))]
+    mats = [] if a.template else [fb.make(f"{name}_{a.fabric}" + (f"_{i}" if len(used) > 1 else ""), a.fabric, "UVMap", b, k, colours) for i, (b, k) in enumerate(zip(base, normal))]
+    web_mats = mats
+    if a.template:  # the .blend adds the thread normal on top of the photo relief; glTF has one normal map, so the web keeps the baked one
+        mats = [fb.make(f"{name}_{a.fabric}", a.fabric, "UVMap", base[0], normal[0], colours, detail=True)]
+        web_mats = [fb.make(f"{name}_{a.fabric}_web", a.fabric, "UVMap", *(fb.file_image(pick(k), k == "base_color") for k in ("base_color_web", "normal_web")), colours)]
     rep["material"] = {"base_colour": "texture of the raw mesh or --textures-dir" if atlas else f"weave tile, yarn colour from {src}", "weave_tile_m": fb.FABRICS[a.fabric]["tile"]}
     uvs = {"UVMap": m.uv} if m.uv is not None else {}
-    uvs[fb.FABRIC_UV] = fabric_uv(m, w, label, sleeves, fb.FABRICS[a.fabric]["tile"])
+    uvs[fb.FABRIC_UV] = cloth_uv if a.template else fabric_uv(m, w, label, sleeves, fb.FABRICS[a.fabric]["tile"])
     active = "UVMap" if atlas else fb.FABRIC_UV
     if not atlas:
         uvs = {fb.FABRIC_UV: uvs[fb.FABRIC_UV], **{k: x for k, x in uvs.items() if k != fb.FABRIC_UV}}
@@ -382,12 +460,16 @@ def main():
     ob["garment_slot"], ob["garment_fabric"] = a.slot, a.fabric
 
     # Web version from the same cloth.
-    flat = ob.data.copy()
-    tmp = bpy.data.objects.new("flat", flat)
-    tmp.shape_key_clear()
-    bpy.data.objects.remove(tmp)
-    V, F, U, M, rep["push_web"] = web_mesh(flat, list(uvs), m.v, vmax, bodies, lo, thick, contract["quality_and_runtime_gates"]["web_target_max_triangles"] - 200)
-    web = build_object(name + "_web", V[0], V[1], F, U, M, mats, active)
+    limit = contract["quality_and_runtime_gates"]["web_target_max_triangles"] - 200
+    if a.template:
+        V, F, U, M, rep["push_web"] = web_from(wm, {"UVMap": wm.uv, fb.FABRIC_UV: wcloth_uv}, wmain, list(uvs), bodies, lo, thick, limit)
+    else:
+        flat = ob.data.copy()
+        tmp = bpy.data.objects.new("flat", flat)
+        tmp.shape_key_clear()
+        bpy.data.objects.remove(tmp)
+        V, F, U, M, rep["push_web"] = web_mesh(flat, list(uvs), m.v, vmax, bodies, lo, thick, limit)
+    web = build_object(name + "_web", V[0], V[1], F, U, M, web_mats, active)
     rep["web_triangles"] = len(web.data.polygons)
 
     # Covered skin, valid on both bodies.
