@@ -14,6 +14,8 @@ tmp/
 checkpoints/
 models/
 vendor/
+assets/avatar/*.blend
+outputs/
 
 # Generated artifacts stay on disk only
 outputs/

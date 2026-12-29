@@ -1,0 +1,148 @@
+{
+  "contract_version": "1.0.0",
+  "project": "garment-conversion-benchmark",
+  "mannequin": {
+    "source": "avatar-realism-benchmark Track A (GNM Head + GNM Body, Apache 2.0)",
+    "glb_path": "assets/avatar/gnm_mannequin.glb",
+    "blend_path": "assets/avatar/gnm_mannequin.blend",
+    "params_json": "assets/avatar/gnm_mannequin_params.json",
+    "params_npz": "assets/avatar/gnm_mannequin_params.npz",
+    "vertex_count": 37105,
+    "triangle_count": 74000,
+    "unit_meters": 1.0,
+    "gltf_axes": "Y-up, +Z front, +X subject-left",
+    "blender_axes": "+Z up, -Y front, +X subject-left",
+    "canonical_pose": {
+      "name": "A-Pose",
+      "arm_abduction_deg": 38.0,
+      "leg_abduction_deg": 2.6,
+      "ground_plane_z_m": 0.0
+    },
+    "body_slider_presets": {
+      "base": {
+        "description": "Track A fitted slender female baseline (164.6 cm, shoulder 31.7 cm, chest 90.7 cm, waist 69.9 cm, hip 97.4 cm)",
+        "weight_delta_sigma": 0.0,
+        "shoulder_width_delta_cm": 0.0
+      },
+      "max_weight_shoulder": {
+        "description": "Stress-test preset: maximum weight + broad shoulder sliders on GNM Body (+18% chest/waist/hip volume, +10% shoulder breadth) for <0.3% clipping gate",
+        "weight_delta_sigma": 2.2,
+        "shoulder_width_scale": 1.10,
+        "torso_radial_scale": 1.12,
+        "hip_radial_scale": 1.10
+      }
+    }
+  },
+  "gnm_landmarks": {
+    "neck_base": "cervical-collar ring (~136.5 cm Z)",
+    "shoulder_left": "left_shoulder / left_arm acromion (~130.7 cm Z)",
+    "shoulder_right": "right_shoulder / right_arm acromion (~130.7 cm Z)",
+    "chest_bust": "mid-sternum bust plane (~119.5 cm Z)",
+    "waist": "narrowest trunk waist plane (~102.0 cm Z)",
+    "hip": "pelvis / trochanter widest plane (~84.0 cm Z)",
+    "wrist_left": "left_hand wrist joint",
+    "wrist_right": "right_hand wrist joint",
+    "knee": "knee joint plane (~43.2 cm Z)",
+    "ankle": "ankle joint plane (~7.5 cm Z)"
+  },
+  "slots": {
+    "top": {
+      "description": "Shirts, blouses, t-shirts, knit tops",
+      "layer_index": 1,
+      "body_offset_mm": [3.0, 6.0],
+      "solidify_thickness_mm": 1.5,
+      "open_boundaries": ["collar", "left_cuff", "right_cuff", "bottom_hem"],
+      "body_mask_zones": ["torso_upper", "upper_arms"],
+      "sample_asset": "assets/samples/garment_wrinkled_photo.png"
+    },
+    "outer": {
+      "description": "Blazers, jackets, coats worn over tops",
+      "layer_index": 2,
+      "body_offset_mm": [7.0, 12.0],
+      "solidify_thickness_mm": 2.8,
+      "open_boundaries": ["collar_lapel", "left_cuff", "right_cuff", "bottom_hem"],
+      "body_mask_zones": ["torso_upper", "upper_arms", "forearms_partial"],
+      "sample_asset": "assets/samples/garment_top_blazer.png"
+    },
+    "bottom": {
+      "description": "Trousers, pants, shorts",
+      "layer_index": 1,
+      "body_offset_mm": [3.0, 6.0],
+      "solidify_thickness_mm": 1.8,
+      "open_boundaries": ["waistband", "left_ankle_hem", "right_ankle_hem"],
+      "body_mask_zones": ["pelvis", "thighs", "calves_partial"]
+    },
+    "skirt": {
+      "description": "Pencil, A-line, and midi skirts",
+      "layer_index": 1,
+      "body_offset_mm": [3.5, 7.0],
+      "solidify_thickness_mm": 2.0,
+      "open_boundaries": ["waistband", "bottom_hem"],
+      "body_mask_zones": ["pelvis", "thighs_upper"],
+      "sample_asset": "assets/samples/garment_bottom_skirt.png"
+    }
+  },
+  "pbr_fabric_standards": {
+    "anti_plastic_rule": "Porcelain/plastic/rubber specular gloss is strictly forbidden on matte textiles. Every garment MUST include Base Color, Normal (fabric weave micro-relief), Roughness, and Cloth Sheen.",
+    "fabrics": {
+      "wool_blazer": {
+        "base_color_space": "sRGB",
+        "roughness_range": [0.76, 0.90],
+        "metallic_max": 0.02,
+        "specular_ior_level": [0.18, 0.30],
+        "sheen_weight": [0.35, 0.60],
+        "sheen_roughness": [0.55, 0.78],
+        "normal_required": true
+      },
+      "tweed_skirt": {
+        "base_color_space": "sRGB",
+        "roughness_range": [0.80, 0.95],
+        "metallic_max": 0.02,
+        "specular_ior_level": [0.15, 0.28],
+        "sheen_weight": [0.45, 0.72],
+        "sheen_roughness": [0.60, 0.85],
+        "normal_required": true
+      },
+      "cotton_shirt": {
+        "base_color_space": "sRGB",
+        "roughness_range": [0.72, 0.88],
+        "metallic_max": 0.02,
+        "specular_ior_level": [0.18, 0.32],
+        "sheen_weight": [0.30, 0.55],
+        "sheen_roughness": [0.55, 0.75],
+        "normal_required": true
+      }
+    }
+  },
+  "quality_and_runtime_gates": {
+    "max_body_clipping_pct_base": 0.3,
+    "max_body_clipping_pct_max_body": 0.3,
+    "web_target_max_triangles": 25000,
+    "required_pbr_channels": ["base_color", "normal", "roughness", "sheen"],
+    "temp_input_residuals_allowed": 0,
+    "remote_isolation_root": "/home/higgs/garment-bench",
+    "forbidden_external_paths": [
+      "/home/higgs/.cache/huggingface",
+      "/home/higgs/.cache/torch",
+      "/home/higgs/.cache/pip",
+      "/home/higgs/.cache/uv"
+    ]
+  },
+  "verification_camera_spec": {
+    "fov_deg": 40.0,
+    "fov_allowed_range_deg": [35.0, 45.0],
+    "color_management": "ACES 2.0",
+    "exposure_ev": 0.75,
+    "lighting": "Neutral 5600K studio HDRI (zero color cast)",
+    "views": [
+      "full_front",
+      "full_left45",
+      "full_right45",
+      "full_side",
+      "full_back",
+      "fabric_closeup",
+      "max_body_front",
+      "max_body_side"
+    ]
+  }
+}

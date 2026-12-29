@@ -1,61 +1,63 @@
-# Independent Evaluation Rubric (`eval_rubric.md`)
+# Independent Evaluation Rubric — `garment-conversion-benchmark`
 
-Evaluated ONLY by **Orchestrator & Verifier (Neon)** from raw `/verify` artifacts (`metrics.json`, `contact_sheet.png`, individual angle renders, and close-up crops). Builder (Claude Code) NEVER assigns Gate PASS/FAIL.
+Evaluated ONLY by **Orchestrator & Verifier (Neon)** from raw `/verify` artifacts (`metrics.json`, `contact_sheet.png`, individual renders, and `license_audit.md`). Builder (Claude Code) NEVER assigns Gate PASS/FAIL.
 
 ---
 
-## Gate 1 — Photorealistic Bald GNM Head (`test_selfie.png`)
+## Gate 1 — Common 2D Preprocessing (`SAM 2` + De-lighting) & Auto-Fitting Engine (`fit_garment.py`)
 
 ### 1.1 Quantitative Hard Checks (ALL MUST PASS)
 | Check | Pass Threshold |
 |---|---|
-| Peak GPU VRAM | `< 15.0 GB` (15,360 MiB) across all subprocesses |
-| VRAM Cleanup | Residual GPU memory returns to baseline (`< 500 MiB` delta) after subprocess exit |
-| Texture Resolution | Close-up albedo/normal/roughness `>= 4096x4096`; full-body downscale `2048x2048` available |
-| Layer Separation | `bare_albedo`, `composite_albedo`, `micro_normal_tile`, `roughness_map`, `sss_weight_map`, and at least 5 element masks (`mole_mask`, `blemish_mask`, `redness_mask`, `dark_circle_mask`, `tzone_oil_mask`) present as separate files |
-| PBR Zones | Distinct material/shader zones for facial skin (SSS + Fuzz/Sheen), lips, eyeball cornea (Clearcoat >= 0.85, roughness <= 0.06), and bald scalp |
-| Mesh & UV Integrity | Valid GNM head topology (~17,821 verts / 35,324 tris), zero NaN vertices, UV out-of-bounds `< 1.0%` |
-| Camera/Render Compliance | FOV 35–45°, ACES Filmic (or calibrated Filmic/AgX tone mapping logged), neutral studio HDRI, 4 angles (`front`, `left45`, `right45`, `side`) |
+| H200 Single-Folder Isolation | Zero `sudo`/`apt`, zero files in `~/.cache/huggingface` or outside `/home/higgs/garment-bench` |
+| Mask Extraction (`SAM 2`, Apache 2.0) | Clean garment masks for ALL 3 photos (`garment_top_blazer`, `garment_bottom_skirt`, `garment_wrinkled_photo`) |
+| Hanger & Floor Removal | **100% removal** of wooden hanger + metal hook (blazer), flat background (skirt), and hardwood floor (wrinkled shirt) — zero non-garment pixels retained |
+| De-lighting Balance | Indoor directional shading gradient on `garment_wrinkled_photo` measurably reduced (`left/right L* diff < 4.0`, no washed-out color shift) |
+| Auto-Fitting Clipping (Dummy Garments) | `clipping_pct_base < 0.3%` AND `clipping_pct_max < 0.3%` across dummy `outer` + `skirt` + `top` test `.glb` assets on GNM Body |
+| Security Hygiene | `temp_input_residuals == 0` verified after both normal completion and forced-error cleanup test |
+| `/verify` Harness Compliance | ACES 2.0 (+0.75 EV), FOV 40°, neutral studio HDRI, full 4 angles + back + fabric close-up + max-body comparison sheet rendered cleanly |
 
-### 1.2 Visual Independent Scoring (100 points total; Pass requires >= 80 AND zero Critical Fails)
+### 1.2 Visual Independent Scoring (100 points; Pass >= 80 AND zero Critical Fails)
 | Criterion | Weight | Critical Fail Condition |
 |---|---|---|
-| **Identity Likeness & Proportions** | 25 | Unrecognizable compared to `test_selfie.png` or severe geometric warping in 45°/90° side views |
-| **Right Cheek Mole Preservation** | 15 | **CRITICAL FAIL** if the prominent right cheek mole (viewer-left) is erased, blurred away, or misplaced |
-| **De-lighting & Side/Back Completion** | 15 | **CRITICAL FAIL** if strong directional window shadow/highlight from selfie remains baked on left/right cheeks or visible seam/streak on ear/temple/back-of-head |
-| **Anti-Porcelain / Anti-Plastic Realism** | 20 | **CRITICAL FAIL** if skin looks like smooth wax/porcelain/plastic doll, or lacks visible micro-relief/pore texture in close-up (`7.9 px/mm`), or lacks natural SSS/sheen |
-| **Skin Spec Compliance (Keep / 10-15% Soften / Off)** | 15 | Over-smoothed >25% ("AI/watercolor filter"), or distracting acne/blemishes left unclean, or unnatural redness/pale lifeless complexion |
-| **Bald Scalp & Eye Realism** | 10 | Baked dark hair patches/smears on scalp/forehead, or dead/matte eyes without corneal catchlights |
+| **SAM 2 Mask Edge Precision (3 Photos)** | 30 | **CRITICAL FAIL** if wooden hanger, wall hook, or hardwood floor fragments remain attached, or collar/hem/sleeve silhouette is chopped off |
+| **De-lighting Neutrality & Color Fidelity** | 20 | **CRITICAL FAIL** if navy blazer turns black/muddy, houndstooth tweed blurs away, or indoor yellow cast remains baked on the sage shirt |
+| **Auto-Fitting Alignment & Weight/Morph Transfer** | 30 | **CRITICAL FAIL** if fitted dummy garment clips visibly through torso/shoulders/hips on either `base` or `max_weight_shoulder` body, or floats awkwardly off shoulders |
+| **Open Boundaries, Thickness & Fabric PBR Baseline** | 20 | Closed/capped sleeves or collar, paper-thin z-fighting shell, or glossy plastic sheen on matte textile |
 
 ---
 
-## Gate 2 — Track A (`GNM Body`) vs Track B (`SAM 3D Body → MHR`)
+## Gate 2 — H200 Full-Spec 3+1 Track Benchmark (`Track A` vs `Track B` vs `Track C` [+ optional `Track D`])
 
-Both tracks MUST mount the **exact Gate 1 verified head & skin asset** (byte-identical head parameters & textures).
+All tracks consume the **exact same Gate 1 preprocessed outputs** and are fitted onto the **exact same GNM mannequin** (`assets/avatar/gnm_mannequin.*`) via `fit_garment.py`.
 
-### 2.1 Quantitative Hard Checks (PER TRACK)
-| Check | Track A Threshold | Track B Threshold |
-|---|---|---|
-| Peak GPU VRAM | `< 15.0 GB` | `< 15.0 GB` |
-| Serial GPU Lock | Executed under `/tmp/gpu_bench.lock` | Executed under `/tmp/gpu_bench.lock` |
-| Neck Seam Gap (max 3D gap at boundary) | `<= 0.5 mm` (seamless shared topology target `0.0 mm`) | `<= 2.0 mm` (stitched/blended seam) |
-| Neck Skin Tone Continuity (Lab ΔE2000 across seam) | `<= 3.0` | `<= 4.5` |
-| A-Pose Normalization | Canonical A-Pose (arm abduction 30–50°, vertical upright, feet on Y=0 or Z=0 ground plane) | Canonical A-Pose matched within ±5° |
-| 3 Framings × 4 Angles Captures | All 12 views rendered (`full_body`, `upper_body`, `face_closeup` × `0°, -45°, +45°, 90°`) | All 12 views rendered for BOTH `fitted` and `loose` body inputs |
-| Clothing Volume Distortion (`fitted` vs `loose`) | N/A (parametric sliders, baseline reference) | Measured and reported: shoulder width Δ%, chest/waist/hip circumference Δ%, total volume Δ%, vertex-to-surface Chamfer/Hausdorff mm |
+### 2.1 Quantitative Hard Checks (PER COMPLETED TRACK)
+| Check | Pass Threshold |
+|---|---|
+| Full-Precision H200 Telemetry | `peak_vram_gb`, `cold_start_sec`, `warm_infer_sec` logged separately (no int8 quantization compromise) |
+| Web-Ready Decimated Mesh | `web_poly_count <= 25,000` tris (raw poly count also recorded) |
+| Body-Garment Clipping (`base`) | `< 0.3%` unmasked body vertices penetrating garment surface |
+| Body-Garment Clipping (`max_weight_shoulder`) | `< 0.3%` unmasked body vertices penetrating garment surface |
+| PBR Channels & Anti-Plastic Range | `base_color`, `normal`, `roughness`, `sheen` all present; matte textile `roughness_median` within `0.70–0.95`, `metallic <= 0.05` |
+| Temp Image Deletion | `temp_input_residuals == 0` verified after every garment conversion |
+| Isolation Compliance | `isolation_clean == true` (zero files written outside `/home/higgs/garment-bench`) |
+| License Compliance | Zero NC models (`RMBG-2.0`, `MoGe-2`, etc.), zero Korea-excluded licenses (Hunyuan3D); all sub-dependencies audited |
 
-### 2.2 Visual Independent Scoring (100 points per Track; Pass requires >= 78 AND zero Critical Fails)
+### 2.2 Visual Independent Scoring (100 points per Track averaged across 3 garments; Pass >= 75 AND zero Critical Fails)
 | Criterion | Weight | Critical Fail Condition |
 |---|---|---|
-| **Head Preservation (Gate 1 Fidelity)** | 20 | Facial appearance/mole/skin quality degrades compared to Gate 1 |
-| **Neck Join Geometry & Seam Continuity** | 25 | **CRITICAL FAIL** if visible gap, sharp step, floating head, twisted neck normal, or abrupt skin-color line at neck boundary in `upper_body` or `face_closeup` |
-| **Body Proportions & Silhouette Fidelity** | 25 | Severe anatomical distortion, broken limbs/hands/feet, or gross mismatch to `test_body_fitted.png` |
-| **Skin & Material Continuity (Face → Neck → Body)** | 15 | Noticeable roughness/gloss/color discontinuity between head and torso |
-| **Framing & Benchmark Comparability** | 15 | Mismatched lighting, scale, or camera framing preventing side-by-side comparison |
+| **Front-View Garment Fidelity (vs Input Photo)** | 25 | Unrecognizable garment silhouette, lost notched lapels/buttons (blazer), destroyed houndstooth weave (skirt), or lost collar/placket/pocket (shirt) |
+| **Back-View & 3D Structural Completion** | 20 | **CRITICAL FAIL** if back side is blank/smeared/mirrored-front-buttons or collapses flat like a 2D billboard in `side`/`back` views |
+| **Collar, Sleeve & Hem Openness** | 15 | **CRITICAL FAIL** if neck collar, cuffs, or skirt hem remain sealed/capped or intersect neck/wrists |
+| **Fit Quality & Clipping (`base` & `max` Body)** | 20 | **CRITICAL FAIL** if visible body penetration occurs on `base` or `max_weight_shoulder` body |
+| **Photorealistic Fabric PBR (Anti-Plastic)** | 20 | **CRITICAL FAIL** if fabric renders like glossy plastic/vinyl/porcelain or lacks micro-weave normal & matte cloth sheen in `fabric_closeup` |
 
 ---
+
+## Track D (Optional Control — `SAM 3D Objects`) Rule
+- If `facebook/sam-3d-objects` gated approval is absent or environment conflict is severe, **DO NOT BLOCK**. Document exact reason & HTTP/error evidence and mark Track D as `SKIP` in Gate 2 and Phase 3 reports.
 
 ## Failure Recovery Policy
-- **Attempt 1 fails:** Neon issues pinpoint defect list + target metric/visual fix to Builder; Builder updates `CLAUDE.md` Section 7 and fixes.
-- **Attempt 2 fails on SAME defect:** STOP patching. Discard flawed module, redesign cleanly from root cause, log architectural change in `CLAUDE.md`, and run Attempt 3.
-- **Attempt 3 fails:** Trigger Hard Blocker #3 and report full root-cause findings to user.
+- **Max 3 attempts per Gate.**
+- If the same defect persists for 2 consecutive attempts, discard the flawed approach, redesign cleanly from root cause, update `CLAUDE.md` Section 7, and execute Attempt 3.
+- If Attempt 3 still fails, trigger Hard Blocker #3 and preserve `/home/higgs/garment-bench` for inspection.
