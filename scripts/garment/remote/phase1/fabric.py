@@ -93,8 +93,37 @@ def file_image(path, srgb):
     return im
 
 
-def make(name, fabric, atlas_uv, base=None, normal=None, colours=None):
-    """base, normal: images on the atlas layer (photo projection or model texture); otherwise the weave tile is used."""
+def adapt_roughness(im, fabric, bounds):
+    """Model roughness -> contract range: its median moves to the fabric value, its variation is kept and clipped. Returns image, facts."""
+    w, h = im.size
+    px = np.empty(w * h * im.channels, np.float32)
+    im.pixels.foreach_get(px)
+    r = px.reshape(h, w, im.channels)[..., 1]
+    q = np.quantile(r[::4, ::4], [0.05, 0.5, 0.95])
+    lo, hi = bounds
+    out = np.clip(FABRICS[fabric]["rough"] + np.clip(r - q[1], -0.08, 0.08) * 0.75, lo, hi)
+    new = image(im.name + "_adapted", np.dstack([np.ones_like(out), out, np.zeros_like(out)]), False)
+    return new, {"native_p5_p50_p95": q.round(3).tolist(), "adapted_p5_p50_p95": np.quantile(out[::4, ::4], [0.05, 0.5, 0.95]).round(3).tolist()}
+
+
+def add_weave(mat):
+    """Blender material only: weave relief on top of an atlas normal map. glTF has one normal texture, so the web file keeps the atlas map."""
+    nt = mat.node_tree
+    N, L = nt.nodes.new, nt.links.new
+    b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    atlas = b.inputs["Normal"].links[0].from_node
+    im = next(i for i in bpy.data.images if i.name == f"{mat.name}_normal")
+    t, u, nm = N("ShaderNodeTexImage"), N("ShaderNodeUVMap"), N("ShaderNodeNormalMap")
+    t.image, u.uv_map, nm.uv_map = im, FABRIC_UV, FABRIC_UV
+    L(u.outputs[0], t.inputs["Vector"]), L(t.outputs["Color"], nm.inputs["Color"])
+    add, sub, geo, norm = N("ShaderNodeVectorMath"), N("ShaderNodeVectorMath"), N("ShaderNodeNewGeometry"), N("ShaderNodeVectorMath")
+    sub.operation, norm.operation = "SUBTRACT", "NORMALIZE"
+    L(atlas.outputs[0], add.inputs[0]), L(nm.outputs[0], add.inputs[1]), L(add.outputs[0], sub.inputs[0]), L(geo.outputs["Normal"], sub.inputs[1])
+    L(sub.outputs[0], norm.inputs[0]), L(norm.outputs[0], b.inputs["Normal"])
+
+
+def make(name, fabric, atlas_uv, base=None, normal=None, colours=None, orm=None):
+    """base, normal, orm: images on the atlas layer (photo projection or model texture); otherwise the weave tile is used."""
     f = FABRICS[fabric]
     col, rough, nrm = weave(fabric, colours or f["fallback"])
     m = bpy.data.materials.new(name)
@@ -116,9 +145,11 @@ def make(name, fabric, atlas_uv, base=None, normal=None, colours=None):
     # FabricUV is stored in tile units, so no Mapping node (and no KHR_texture_transform) is needed.
     L(tex(base, atlas_uv) if base else tex(image(f"{name}_base_color", col, True), FABRIC_UV), b.inputs["Base Color"])
     sep, nm = N("ShaderNodeSeparateColor"), N("ShaderNodeNormalMap")
-    L(tex(image(f"{name}_orm", np.dstack([np.ones_like(rough), rough, np.zeros_like(rough)]), False), FABRIC_UV), sep.inputs[0])
+    L(tex(orm, atlas_uv) if orm else tex(image(f"{name}_orm", np.dstack([np.ones_like(rough), rough, np.zeros_like(rough)]), False), FABRIC_UV), sep.inputs[0])
     L(sep.outputs["Green"], b.inputs["Roughness"])
     nm.uv_map = atlas_uv if normal else FABRIC_UV
+    if normal:
+        image(f"{name}_normal", nrm, False).use_fake_user = True  # for add_weave
     L(tex(normal, atlas_uv) if normal else tex(image(f"{name}_normal", nrm, False), FABRIC_UV), nm.inputs["Color"])
     L(nm.outputs[0], b.inputs["Normal"])
     return m

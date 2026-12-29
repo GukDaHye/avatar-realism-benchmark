@@ -1,0 +1,10 @@
+[
+ {"name": "microsoft/TRELLIS.2 (code)", "license": "MIT"},
+ {"name": "microsoft/TRELLIS.2-4B (weights)", "license": "MIT"},
+ {"name": "microsoft/TRELLIS-image-large ss_dec_conv3d_16l8 (weights)", "license": "MIT"},
+ {"name": "facebook/dinov3-vitl16-pretrain-lvd1689m (image encoder)", "license": "DINOv3 License (custom, commercial use allowed; trade-control and military-use limits)"},
+ {"name": "O-Voxel", "license": "MIT"},
+ {"name": "CuMesh core, without its cuBVH part (see license_audit_track_a.json)", "license": "MIT"},
+ {"name": "FlexGEMM", "license": "MIT"},
+ {"name": "flash-attn 2.7.3", "license": "BSD-3-Clause"}
+]

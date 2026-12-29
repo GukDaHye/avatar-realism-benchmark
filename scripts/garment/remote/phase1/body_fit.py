@@ -249,13 +249,21 @@ class Sleeve:
         q = p - self.G
         return q @ self.d, np.c_[q @ self.g1[0], q @ self.g2[0]]
 
-    def __call__(self, p):
+    def __call__(self, p, panels=None):
         t, q = self.local(p)
         g = self.g(t)
         s = self.s0 + t * self.k
         want = np.clip(g[:, 2:], self.b(s) + self.lo, self.b(s) + self.hi)
         w = step((s - 0.02) / 0.10)[:, None]  # the sleeve head keeps its own size
+        need = (self.b(s)[:, 0] + self.lo) / np.maximum(g[:, 2], 1e-3)
+        c = q - g[:, :2]
         q = (q - w * g[:, :2]) * (1 + w * (want / np.maximum(g[:, 2:], 1e-3) - 1))
+        if panels is not None:  # flat sleeve: front and back panel onto the two halves of an ellipse, as in map_torso
+            n, relief = panels
+            u = np.clip(np.abs(c[:, 1]) / np.maximum(g[:, 3], 1e-3), 0, 1)
+            blown = np.sign(self.g1[0, 1]) * (n * (self.b(s)[:, 0] + self.lo + 0.4 * self.hi) * (1 - u ** 2.5) ** 0.4 + relief)
+            k = step((s + 0.05) / 0.05) * step((need - 1.0) / 0.4)
+            q[:, 0] = q[:, 0] * (1 - k) + blown * k
         tan = self.tan(s)
         tan /= np.linalg.norm(tan, axis=1, keepdims=True)
         e1, e2 = self.frame(tan)
@@ -263,7 +271,20 @@ class Sleeve:
         return self.axis(s) + over * tan + q[:, :1] * e1 + q[:, 1:] * e2
 
 
-def map_torso(v, w, body, slot, dz, lo, hem_free):
+def panels(v, f, edges):
+    """For garments photographed flat: which panel a vertex belongs to (-1 front .. +1 back) and its relief in y without waves longer than about 3 cm."""
+    A = mo.graph(len(v), edges)
+    d = np.maximum(np.asarray(A.sum(1)).ravel(), 1)
+    h = np.median(np.linalg.norm(v[f[:, 0]] - v[f[:, 1]], axis=1))
+    n, y = mo.vertex_normals(v, f)[:, 1], v[:, 1]
+    for i in range(int((0.03 / h) ** 2 * 1.5)):
+        y = 0.5 * y + 0.5 * (A @ y) / d
+        if i < (0.012 / h) ** 2 * 1.5:
+            n = 0.5 * n + 0.5 * (A @ n) / d
+    return np.clip(3 * n, -1, 1), v[:, 1] - y
+
+
+def map_torso(v, w, body, slot, dz, lo, hem_free, panels=None):
     """Shift by dz, then scale every height section into [body + lo, body + loose] and centre it on the body."""
     p = v.copy()
     p[:, 2] += dz
@@ -303,7 +324,18 @@ def map_torso(v, w, body, slot, dz, lo, hem_free):
     G, S, C = Curve(grid, g[:, :2]), Curve(grid, s), Curve(grid, ctr)
     q = p.copy()
     q[:, :2] = C(p[:, 2]) + (p[:, :2] - G(p[:, 2])) * S(p[:, 2])
-    return q, {"section_scale_x": [round(float(x), 3) for x in np.quantile(s[:, 0], [0, 0.5, 1])],
+    # A garment photographed flat has almost no depth. Scaling would blow up its folds, so front and back are moved apart onto an ellipse
+    # and keep their relief.
+    need = gaussian_filter1d((half[:, 1] + lo) / np.maximum(g[:, 3], 1e-3), 3.0, mode="nearest")
+    flat = step((need - 1.35) / 0.4)
+    if panels is not None and flat.max() > 0:
+        n, relief = panels
+        u = np.clip(np.abs(q[:, 0] - C(p[:, 2])[:, 0]) / np.interp(p[:, 2], grid, np.maximum(g[:, 2] * s[:, 0], 1e-3)), 0, 1)
+        depth = np.interp(p[:, 2], grid, gaussian_filter1d(half[:, 1] + lo + 0.4 * loose, 2.0, mode="nearest"))
+        blown = C(p[:, 2])[:, 1] + n * depth * np.maximum((1 - u ** 2.5) ** 0.4, 0.55 * np.clip(w / 0.3, 0, 1)) + relief  # an arm fills the armhole
+        k = np.interp(p[:, 2], grid, flat) * (1 - step((p[:, 2] - p[:, 2].max() + 0.08) / 0.03))  # a collar has depth, and its two sides face both ways
+        q[:, 1] = q[:, 1] * (1 - k) + blown * k
+    return q, {"flat_garment_inflated_share": round(float((flat > 0.5).mean()), 3), "section_scale_x": [round(float(x), 3) for x in np.quantile(s[:, 0], [0, 0.5, 1])],
                "section_scale_y": [round(float(x), 3) for x in np.quantile(s[:, 1], [0, 0.5, 1])]}
 
 
@@ -405,14 +437,18 @@ def push_out(p, f, body, lo, contact=None, hi=None, rounds=14, log=None):
         big = np.abs(need) > 1e-5
         d = sm(u, np.where(big, 1.0, 0.0))
         p = p + (d if it < rounds - 4 else np.where(big[:, None], u, 0.5 * d))
-    skin = []
+    skin, best = [], (np.inf, p)
     for _ in range(12):
         u, k = body_side(body, p, f, 0.6 * lo)
         skin.append(k)
-        if k == 0:
+        if k < best[0]:
+            best = (k, p)
+        if k == 0 or min(skin[-3:]) > 1.5 * best[0]:
             break
+        u *= np.minimum(1, 0.02 / np.maximum(np.linalg.norm(u, axis=1), 1e-9))[:, None]  # small steps: a wrong hit must not tear the cloth
         big = (u ** 2).sum(1) > 0
         p = p + np.where(big[:, None], u, sm(u, big.astype(float)) * 0.7)
+    p = best[1]
     if log is not None:
         log.update(cloth_vertices_too_close_per_round=hist, skin_vertices_through_cloth_per_round=skin)
     return p

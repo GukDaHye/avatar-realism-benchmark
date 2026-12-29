@@ -6,7 +6,8 @@
 
 Writes next to --out-blend: <name>_extra.json (input of /verify --extra-metrics, with body_mask) and <name>_fit_report.json.
 --textures-dir: base_color.png and optionally normal.png on the mesh's own UV layer.
---keep-existing-materials: base colour (and normal) images of the raw file. Roughness and sheen always follow the contract.
+--keep-existing-materials: base colour (and normal) images of the raw file. A roughness map is moved into the
+contract range (its variation is kept); sheen always follows the contract.
 """
 import argparse
 import json
@@ -80,7 +81,7 @@ def fabric_uv(m, w, label, sleeves, tile):
     return uv
 
 
-def fit(m, meta, slot, spec, base, rep, inner_png):
+def fit(m, meta, slot, spec, base, rep, inner_png, insets=(0.008, 0.004), sigma=0.022):
     """Raw welded mesh (Z up, -Y front, any scale) -> cloth on the base mannequin. Returns weights, labels, sleeves."""
     lo, hi = (x / 1000 for x in spec["body_offset_mm"])
     v = m.v
@@ -107,6 +108,11 @@ def fit(m, meta, slot, spec, base, rep, inner_png):
     else:
         g = [bf.girth(v, z, 0.012) for z in np.linspace(0.5, 0.97, 24)]
         s = max(base_girth(base, 1.045) * cfg["ease"] / bf.girth(v, 0.97, 0.015), base_girth(base, 0.78) * cfg["ease"] / np.nanmax(g))
+        # A skirt photographed flat shows half its girth as width. A generated tube that is as wide as the photo is too wide for its length.
+        hip = meta["views"]["front"].get("hip_width")
+        if hip:
+            rep["length_from_flat_photo_m"] = round(float(base_girth(base, 0.78) * cfg["ease"] / (2 * hip)), 4)
+            s = max(s, rep["length_from_flat_photo_m"])
     scale = float(np.clip(s, *cfg["length"]))
     rep["scale"] = {"garment_height_m": round(scale, 4), "from_girth_m": round(float(s), 4), "raw_height_units": round(float(H), 5),
                     "factor_applied_to_raw": round(scale / H, 6)}
@@ -133,7 +139,12 @@ def fit(m, meta, slot, spec, base, rep, inner_png):
         prev = m.v.copy()
         neck = ax[2] > 0 and has_sleeves
         wide = max(0.75 * meta["views"]["front"].get("neck_opening", {"width": 0.17})["width"] * (zmax - zmin), 0.065) if neck else np.inf
-        ob[name] = mo.open_end(m, c, ax, min(0.6 * r, 0.05) if neck else 0.7 * r, 1.0, amax, wide)
+        # A flat-laid garment has front and back so close that the test rays hit them: a long rim at the end proves that it is open.
+        rims = [p for i, p in mo.rim_loops(m) if (m.v[i].mean(0)[2] - z) * ax[2] > 0 and p > (0.25 if neck else 0.6 * bf.girth(m.v[label == 0], z))]
+        if rims:
+            ob[name] = {"was_closed": False, "faces_removed": 0, "method": None, "open_rim_perimeter_m": round(float(max(rims)), 3)}
+        else:
+            ob[name] = mo.open_end(m, c, ax, min(0.6 * r, 0.05) if neck else 0.7 * r, 1.0, amax, wide)
         label = relabel(prev)
         if name == "collar_lapel":
             prev = m.v.copy()
@@ -152,9 +163,9 @@ def fit(m, meta, slot, spec, base, rep, inner_png):
     prev = m.v.copy()
     rep["small_holes_closed"] += mo.fill_small_holes(m, 0.10)
     moves = []
-    for inset in (0.008, 0.004):  # 12 mm reaches across a folded hem and slits the cloth; the second pass removes nicks that the first smoothing leaves
+    for inset in insets:  # 12 mm reaches across a folded hem and slits the cloth; the second pass removes nicks that the first smoothing leaves
         mo.trim_rims(m, inset)
-        moves.append(round(mo.smooth_rims(m) * 1000, 2))
+        moves.append(round(mo.smooth_rims(m, sigma) * 1000, 2))
     rep["rim_smoothing_max_move_mm"] = moves
     label = relabel(prev)
     v = m.v
@@ -169,19 +180,22 @@ def fit(m, meta, slot, spec, base, rep, inner_png):
         body_sh = at(base.trunk, 0.115)
         dz = body_sh + mid - z_sh
         hem = v[:, 2].min() + dz
-        q, r = bf.map_torso(v, w, base, slot, dz, mid + 0.002, hem)
+        pan = bf.panels(v, m.f, m.edges()[0])
+        q, r = bf.map_torso(v, w, base, slot, dz, mid + 0.002, hem, pan)
+        pan = pan if r["flat_garment_inflated_share"] > 0.5 else None
         rep["torso"] = r | {"hem_z_m": round(float(hem), 3), "shoulder_shift_m": round(float(dz), 3)}
         z_top = at(v[w < 0.6], 0.95 * xa) if (np.abs(np.abs(v[w < 0.6][:, 0]) - 0.95 * xa) < 0.012).any() else z_sh
         for k in (1, -1):
             sleeves[k] = sl = bf.Sleeve(v, label == k, k, za, xa, z_top, base, slot, mid + 0.002)
             s = np.sign(v[:, 0]) == k
             ws = w[s][:, None]
-            q[s] = q[s] * (1 - ws) + sl(v[s]) * ws
+            q[s] = q[s] * (1 - ws) + sl(v[s], pan and tuple(x[s] for x in pan)) * ws
             rep.setdefault("sleeve_length_scale", {})["left" if k > 0 else "right"] = round(sl.k, 3)
         # The armhole band has no reliable target of its own: bend it between torso and sleeve.
         x = np.abs(v[:, 0]) - xa
         band = (x > -0.07) & (x < 0.055) & (v[:, 2] > za - 0.05)
-        q = bf.rigid_blend(v, q, m.f, band)
+        if not pan:  # a flat-laid garment has just been blown up; its flat rest shape would pull the armhole together again
+            q = bf.rigid_blend(v, q, m.f, band)
         wide = (x > -0.10) & (x < 0.09) & (v[:, 2] > za - 0.09)
         q = v + bf.iron(q - v, v, m.f, wide)  # buckles out, folds of the raw cloth stay
     else:
@@ -294,6 +308,8 @@ def main():
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--textures-dir")
     g.add_argument("--keep-existing-materials", action="store_true")
+    ap.add_argument("--rim-trim-mm", default="8,4", help="less for clean edges with small shapes such as lapel notches")
+    ap.add_argument("--rim-smooth-mm", type=float, default=22)
     ap.add_argument("--licenses", help="JSON list of {name, license} of the conversion model, copied into the extra metrics")
     a = ap.parse_args()
     if a.slot == "bottom":
@@ -334,7 +350,8 @@ def main():
         m = mo.from_blender(bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())))[0]
         rep["raw"]["subdivided_to"] = len(m.f)
 
-    w, label, sleeves = fit(m, meta, a.slot, spec, bodies[0], rep, cut + "_inner.png")
+    w, label, sleeves = fit(m, meta, a.slot, spec, bodies[0], rep, cut + "_inner.png",
+                            [float(x) / 1000 for x in a.rim_trim_mm.split(",")], a.rim_smooth_mm / 1000)
     hi = spec["body_offset_mm"][1] / 1000
     rep["push_base"], rep["push_max"] = {}, {}
     m.v = bf.push_out(m.v, m.f, bodies[0], lo, contact_zone(m.v, bodies[0], a.slot), hi, log=rep["push_base"])
@@ -354,7 +371,7 @@ def main():
     m.mat = remap[m.mat]
     colours, src = fb.cloth_colours(cut + "_delit_rgba.png", a.fabric)
     base = [None] * len(used)
-    normal = [None] * len(used)
+    normal, orm = [None] * len(used), [None] * len(used)
     if a.textures_dir:
         if m.uv is None:
             raise SystemExit("--textures-dir needs a UV layer on the raw mesh")
@@ -366,8 +383,15 @@ def main():
     elif a.keep_existing_materials and m.uv is not None:
         base = [linked_image(raw_mats[i], "Base Color") for i in used]
         normal = [linked_image(raw_mats[i], "Normal") for i in used]
+        native = [linked_image(raw_mats[i], "Roughness") for i in used]
+        done = {}  # materials may share one image
+        for i, im in enumerate(native):
+            if im:
+                done[im.name] = done.get(im.name) or fb.adapt_roughness(im, a.fabric, contract["pbr_fabric_standards"]["fabrics"][a.fabric]["roughness_range"])
+                orm[i] = done[im.name][0]
+        rep["native_roughness"] = [x[1] for x in done.values()]
     atlas = m.uv is not None and any(base)
-    mats = [fb.make(f"{name}_{a.fabric}" + (f"_{i}" if len(used) > 1 else ""), a.fabric, "UVMap", b, k, colours) for i, (b, k) in enumerate(zip(base, normal))]
+    mats = [fb.make(f"{name}_{a.fabric}" + (f"_{i}" if len(used) > 1 else ""), a.fabric, "UVMap", b, k, colours, r) for i, (b, k, r) in enumerate(zip(base, normal, orm))]
     rep["material"] = {"base_colour": "texture of the raw mesh or --textures-dir" if atlas else f"weave tile, yarn colour from {src}", "weave_tile_m": fb.FABRICS[a.fabric]["tile"]}
     uvs = {"UVMap": m.uv} if m.uv is not None else {}
     uvs[fb.FABRIC_UV] = fabric_uv(m, w, label, sleeves, fb.FABRICS[a.fabric]["tile"])
@@ -404,6 +428,9 @@ def main():
     bpy.ops.export_scene.gltf(filepath=os.path.abspath(a.out_glb), export_format="GLB", export_yup=True, use_selection=True, export_extras=True,
                               export_morph=True, export_morph_normal=True, export_image_format="JPEG", export_jpeg_quality=92)
     bpy.data.objects.remove(web)
+    for x, k in zip(mats, normal):
+        if k:
+            fb.add_weave(x)
     s = ob.modifiers.new("cloth_thickness", "SOLIDIFY")
     s.thickness, s.offset, s.use_rim, s.use_even_offset = thick, 1.0, True, False
     e = ob.modifiers.new("sharp_rim", "EDGE_SPLIT")
