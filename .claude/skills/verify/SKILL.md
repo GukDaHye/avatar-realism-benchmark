@@ -1,34 +1,49 @@
 ---
 name: verify
-description: Measure and render a head or full-body avatar asset (.blend/.glb) with the fixed benchmark cameras, lighting and metrics on the remote RTX 5080. Use for every gate candidate, and whenever asked to run /verify. Produces metrics.json, contact_sheet.png and individual renders; never a PASS/FAIL verdict.
+description: Measure and render a fitted garment (.blend + web .glb) on the fixed GNM mannequins, base and max body, on the H200. Use for every Gate 1 and Gate 2 garment candidate, and whenever asked to run /verify. Produces metrics.json, contact_sheet.png and individual renders; never a PASS/FAIL verdict. Also covers the older avatar mode (head / full body).
 ---
 
-# /verify
+# /verify — garment mode
 
 ```bash
-python3 scripts/verify.py --input <asset.blend|asset.glb> [--textures <dir>] \
-  --mode head|full --out outputs/<name> [--extra-metrics <json>]
+python3 scripts/garment/verify_garment.py --garment <fitted.blend> --web-glb <web.glb> \
+  --slot top|outer|skirt|bottom --name <garment> --track <A|B|C|D> --out outputs/<name> \
+  [--fabric wool_blazer|tweed_skirt|cotton_shirt] [--extra-metrics <json>]
 ```
 
-- `head`: `upper_body` and `face_closeup` at 4 angles, `lighting_rotation`, `detail_crop`.
-- `full`: `full_body`, `upper_body`, `face_closeup` at 4 angles, `neck_closeup` ×2, `detail_crop`; plus neck gap and ΔE.
-- Quick look: `--only face_closeup --samples 64`. This marks `partial_render: true`; do not submit it as gate evidence.
-- The GPU is shared with other users. The render waits (30 min at most, `--wait-timeout-sec`) until GPU memory in use is below `--wait-below-mib` (4096).
+About 1 minute. Metrics run on the CPU next to the render, which holds `/tmp/gpu_garment.lock`.
+Quick look: `--only fabric_closeup --samples 64` (marks `partial_render: true`; not gate evidence).
 
-Exit code 0 means the artifacts exist. **Do not declare a gate PASS.** Report the numbers and paths; the Orchestrator scores.
+Exit code 0 means the artifacts exist. **Do not declare a gate PASS.** Report numbers and paths; the Orchestrator scores.
 
-## What the asset must provide
-- Metres, +Z up, facing -Y in Blender (glTF: +Y up, facing +Z), subject-left = +X.
-- **Submit `.blend` for skin.** GLB cannot carry subsurface scattering and changes sheen on import.
-- Put maps and masks in `--textures`, named as in `specs/skin_spec.json` (`bare_albedo.png`, `mole_mask.png`, ...). Images in the `.blend` are relinked by file name; anything not found is listed in `missing_images`.
-- Material names decide the zone: `cornea`, `sclera`/`eye`, `iris`, `lip`, `scalp`, `skin`/`face`/`head`/`body`, `teeth`/`gum`/`tongue`.
-- Name the micro-normal Normal Map (or Bump) node with `micro`: it is switched off for `full_body`, where textures are also reduced to 2K.
-- For a `full` run, modifiers must not change the viewport vertex count (apply them, or use viewport level 0), otherwise neck ΔE is `null`.
+## First time on the H200
+```bash
+scripts/garment/sync_h200.sh bootstrap     # isolated env, preflight baseline; idempotent, keeps the user's HF_TOKEN in .env
+scripts/garment/sync_h200.sh push
+ssh -o BatchMode=yes higgs@172.30.1.212 'cd /home/higgs/garment-bench/repo; set -a; . ../.env; set +a
+  render-python scripts/garment/remote/build_mannequin_presets.py; render-python tests/test_garment_metrics.py'
+```
+The very first render compiles the CUDA kernel for about 3 minutes; later ones start at once.
 
-## Reading the output
-- Angles: `left45` (-45°) shows the subject's right cheek (mole side). `side` (+90°) is the left profile.
-- `peak_vram_gb` and `residual_vram_delta_mib` are whole-GPU values, so other users' jobs count. `residual_excluding_foreign_mib` and `vram.own_process_peak_mib` isolate this run; `vram.foreign_processes` lists the others.
-- `neck_seam_gap_mm`: 0 when head and body are one connected mesh, otherwise the largest distance between the two open neck rings. `null` with `neck.error` means the rings were not found.
-- `neck_color_delta_e`: worst 15° sector, base colour without lighting. On a single mesh the seam is a material boundary, else the narrowest neck section (check `neck.seam_location`); set the real height with `--neck-z`.
-- `spec_range_check`: a texture-driven scalar input is sampled at the mesh vertices of its material; `in_range` is true when its p1–p99 lies in the spec range (±0.002). `in_range: null` means it could not be evaluated. The iris has no spec zone and is not checked.
-- `extra-metrics` may supply `peak_vram_gb`, `inference_time_sec`, `body_distortion_metrics`. The highest VRAM peak across stages is reported.
+## What the garment must provide
+- `.blend`: metres, +Z up, facing -Y, worn on `gnm_mannequin_base`, textures packed. Every mesh is garment unless it is named `gnm_mannequin*` or has a `body_preset` property. Modifiers are evaluated.
+- Shape key **`max_weight_shoulder`** (value 1 = worn on the max body), in the `.blend` and as a morph target in the web `.glb`. Without it the undeformed garment is measured on the max body and `max_shape_key_found` is `false`.
+- Principled BSDF with Base Color texture, Normal, Roughness and Sheen Weight on every material.
+- `--extra-metrics`: `peak_vram_gb`, `cold_start_sec`, `warm_infer_sec` (from `vram_monitor_h200.py`), `raw_poly_count`, `licenses: [{name, license, notes}]`, `body_mask: {vertex_indices: [...]}` (GNM vertex indices hidden under the garment), `closeup_xz: [x, z]`.
+- Conversion jobs put input photos and crops only in `/home/higgs/garment-bench/tmp/inputs`; `temp_input_residuals` counts what is left there.
+
+## Reading metrics.json
+- `clipping_pct_base` / `_max`: unmasked body vertices with garment surface *inside* the body beneath them, as a share of the coverage band (body vertices with garment within 150 mm outside, plus the penetrating ones). The worse of `.blend` and web `.glb`. See `clipping_detail` for counts, depth, joints and `clipping_pct_without_mask`: a large mask can hide clipping, so read both.
+- The metric samples body vertices (several mm apart). Cloth cutting through between two vertices is only visible in the renders.
+- `peak_vram_gb` is the conversion job's value; `peak_vram_source` says `verify render only` when none was given. Render memory is in `vram_render`. GB = MiB / 1024.
+- `roughness_median`, `sheen_weight`, `metallic_max`: sampled on the surface through the node tree, area weighted. `null` means the node setup could not be evaluated (see `pbr_detail.notes`).
+- `side_seam_delta_e`: CIEDE2000 between front and back base colour along the left and right side seams (3–25 mm either side of the X-extreme, mean over 30 mm height bins, worse side; no lighting). Sleeves are excluded. Large patterns such as houndstooth raise it even without a seam: compare with `whole_strip` in `side_seam_detail`. `null` when Base Color is not a plain image or constant (bake it) or a side has fewer than 3 bins.
+- `isolation_clean`: no forbidden cache, no new entry in the home directory, unchanged dotfiles, no own files in `/tmp` or `/var/tmp` compared with `outputs/preflight_baseline.json`. Paths in `isolation_detail`.
+- `license_flags`: `NC`, `Korea-excluded`, `license-missing`. Empty with `licenses_declared: false` means nothing was declared, not that it is clean.
+
+## Fixed setup
+Blender 5.2.6 Cycles CUDA, ACES 2.0 at +0.75 EV, neutral 5600K HDRI, FOV 40°, `#6e6e6e` background, no denoise.
+Views: `full_front`, `full_left45` (-45°), `full_right45` (+45°), `full_side` (+90°, subject's left), `full_back`, `fabric_closeup`, `max_body_front`, `max_body_side`. The camera is fixed to the mannequin, not to the garment.
+
+# Avatar mode (previous benchmark, RTX 5080)
+`python3 scripts/verify.py --input <asset> --mode head|full --out <dir>`. It measures skin, neck seam and pose against `specs/skin_spec.json` on the old server. Full notes: `git show v1-avatar-realism-benchmark:.claude/skills/verify/SKILL.md`.
