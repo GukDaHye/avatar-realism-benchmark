@@ -1,0 +1,63 @@
+================================================================================
+garment-conversion-benchmark — Phase 3 Remote H200 Server Cleanup Verification
+================================================================================
+Verified By   : Orchestrator & Verifier (Neon)
+Target Host   : higgs@172.30.1.212 (NVIDIA H200 NVL 141GB)
+Verified At   : 2026-12-29T22:29:27+09:00
+
+--------------------------------------------------------------------------------
+1. PRE-CLEANUP LOCAL INTEGRITY GATE (PASSED BEFORE ANY REMOTE DELETION)
+--------------------------------------------------------------------------------
+- reports/final_garment_comparison.md        : 26,495 bytes (OK)
+- reports/license_audit.md                   :  9,474 bytes (OK)
+- reports/final_garment_comparison_sheet.png : 2,696,136 bytes (OK, 3000x3080)
+- CLAUDE.md                                  : updated with all Phase 0-2.5 lessons (OK)
+- specs/garment_contract.json                :  5,712 bytes (OK)
+- specs/eval_rubric.md                       :  7,689 bytes (OK)
+- outputs/final_glbs/                        : 39/39 GLB files verified > 0 bytes
+  (track_a: 9, track_b: 6, track_c: 6, track_d: 6, phase25_rwt: 6, phase25_warp: 6)
+
+--------------------------------------------------------------------------------
+2. REMOTE CLEANUP ACTIONS EXECUTED
+--------------------------------------------------------------------------------
+- Residual benchmark processes : NONE
+- Deleted /home/higgs/garment-bench : YES (exists: NO)
+- Deleted /tmp/gpu_garment.lock     : YES (exists: NO)
+- Local Mac ~/.ssh/config & keys    : UNTOUCHED
+
+--------------------------------------------------------------------------------
+3. POST-CLEANUP VERIFICATION (VS PREFLIGHT BASELINE 2026-12-29T16:06:10+09:00)
+--------------------------------------------------------------------------------
+[GPU Memory & Processes — nvidia-smi]
+Tue Dec 29 22:29:27 2026
+|   0  NVIDIA H200 NVL  Off | 00000000:01:00.0 Off | 0 |
+| N/A  29C  P0  67W / 600W | 0MiB / 143771MiB | 0% Default |
+| Processes: No running processes found |
+=> PASS: 0 MiB used, 0 running processes (matches baseline 0 MiB)
+
+[Disk Usage — df -h /]
+Baseline : /dev/mapper/ubuntu--vg-ubuntu--lv  2.0T  23G  1.8T  2% /
+After    : /dev/mapper/ubuntu--vg-ubuntu--lv  2.0T  23G  1.8T  2% /
+=> PASS: Initial disk usage fully restored (23G / 2%)
+
+[External Cache & Single-Folder Isolation Check]
+/home/higgs/.cache/huggingface exists : NO
+/home/higgs/.cache/torch exists       : NO
+/home/higgs/.cache/pip exists         : NO
+/home/higgs/.cache/uv exists          : NO
+/home/higgs/garment-bench exists      : NO
+/tmp/gpu_garment.lock exists          : NO
+/home/higgs/.cache contents           : motd.legal-displayed only (matches baseline)
+
+[Global Dotfiles Integrity — SHA-256 Bit-for-Bit Match]
+.bashrc      : 342099da4dd28c394d3f8782d90d7465cb2eaa611193f8f378d6918261cb9bb8 (UNCHANGED)
+.profile     : 28b4a453b68dde64f814e94bab14ee651f4f162e15dd9920490aa1d49f05d2a4 (UNCHANGED)
+.bash_logout : 26882b79471c25f945c970f8233d8ce29d54e9d5eedcd2884f88affa84a18f56 (UNCHANGED)
+
+--------------------------------------------------------------------------------
+4. FINAL SSH COMMAND — TEMPORARY KEY REMOVAL
+--------------------------------------------------------------------------------
+Command result on ~/.ssh/authorized_keys:
+authorized_keys lines: before=1 removed_matches=1 after=0 remaining_temp_key=0
+=> PASS: 'garment-bench-temp' key cleanly removed as final remote action.
+================================================================================
