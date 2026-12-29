@@ -63,6 +63,16 @@ Every completed track is evaluated in BOTH **Mode 1 (`front_only`)** and **Mode 
 | **Incremental Cost (Time & VRAM)** | Log exact Δ Cold/Warm time (s) and Δ Peak VRAM (GB) for Mode 2 vs Mode 1 |
 | **Production UX Verdict** | Evidence-backed judgment on whether Mode 2 visual gain justifies asking users to photograph both front & back |
 
+### 2.4 Phase 2.5 — Overfit Air-Gap & Dynamic Motion (`RWT + SpringBone` vs `NVIDIA Warp GPU XPBD`)
+Evaluated on the **top 1–2 tracks** from Gate 2 across all 3 garments over **24 dynamic frames (arm raise 45° + walk in place)**:
+| Metric / Criterion | Target / Evaluation Scope |
+|---|---|
+| **Non-Sticking Overfit Air Gap** | Anchored only at shoulders / collar / waistband (3–5 mm); chest, waist ease, sleeves, and skirt hem keep natural air gap and gravity drape (NO shrinkwrap sticking!) |
+| **Dynamic Clipping Rate (24 frames)** | Peak & mean body-garment penetration `< 0.3%` across all 24 frames (arm raise 45° + walk in place) |
+| **Flow, Secondary Motion & Wrinkle Realism** | Natural skirt swing, jacket hem inertia, underarm folding, and fabric-appropriate stiffness (wool vs tweed vs cotton) |
+| **Compute & Web (Three.js/R3F) Budget** | H200 runtime (bake/sim sec, peak VRAM GB) vs estimated Three.js/R3F 60fps runtime load (bone count, morph/vertex cache size, draw calls) |
+| **Dual Production Recommendation** | Separate final recommendation for **(A) Realtime R3F Web Viewer** vs **(B) High-Realism Preview/Lookbook** |
+
 ## Track D (Optional Control — `SAM 3D Objects`) Rule
 - If `facebook/sam-3d-objects` gated approval is absent or environment conflict is severe, **DO NOT BLOCK**. Document exact reason & HTTP/error evidence and mark Track D as `SKIP` in Gate 2 and Phase 3 reports.
 

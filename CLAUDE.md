@@ -12,8 +12,15 @@
   - **Mode 1 (`front_only`):** Front photo only (`garment_top_blazer.png`, `garment_bottom_skirt.png`, `garment_wrinkled_photo.png`); back side inferred/synthesized.
   - **Mode 2 (`front_back`):** Front + Back photos (`*_back.png` all 3 staged in `assets/samples/`). First inspect whether each model natively supports multi-view (front+back) geometry conditioning; if single-image-only, do NOT hack fake APIs — run `SAM 2` back segmentation + De-lighting, refine back silhouette, and project/bake back-panel UV texture & PBR seamlessly across side seams (`side_seam_delta_e`).
 - **Deferred Remote Cleanup Rule (CRITICAL):**
-  - DO NOT delete `/home/higgs/garment-bench`, `/tmp/gpu_garment.lock`, or the `garment-bench-temp` SSH key after Mode 1 finishes!
-  - Execute remote cleanup ONLY at the very end of Phase 3 AFTER BOTH Mode 1 AND Mode 2 experiments, the combined Mode 1 vs Mode 2 comparison report, and local integrity verification have ALL completed!
+  - DO NOT delete `/home/higgs/garment-bench`, `/tmp/gpu_garment.lock`, or the `garment-bench-temp` SSH key after Mode 1 or Mode 2 finishes!
+  - Execute remote cleanup ONLY at the very end of Phase 3 AFTER Mode 1, Mode 2, **Phase 2.5 (Overfit Air-Gap & Dynamic RWT vs NVIDIA Warp XPBD)**, the combined comparison report, and local integrity verification have ALL completed!
+- **Phase 2.5 — Overfit Non-Sticking Ease & Dynamic Motion Comparison (Top 1–2 Tracks Only):**
+  - Scope: Run ONLY on the **top 1–2 highest-scoring tracks** from Phase 2 (all 3 garments: blazer, tweed skirt, wrinkled shirt) to avoid combinatorial explosion.
+  - **Non-Sticking Ease Rule:** Do NOT shrinkwrap loose garments onto skin! Anchor ONLY shoulder line, collar/neck ring, and waistband to GNM Body (3–5 mm offset); preserve chest/torso/sleeve/skirt-hem ease volume and let gravity drape naturally.
+  - **2 Dynamic Approaches Compared:**
+    1. **Method 1 (`RWT + SpringBone` — Realtime 60fps Web):** `sentfromspacevr/robust-weight-transfer` (MIT) loose-fit weight transfer + inertial auxiliary SpringBones at skirt hem, jacket hem/tails, and cuffs for Three.js/R3F 60fps skinning.
+    2. **Method 2 (`NVIDIA Warp GPU XPBD` — High-Realism Physics):** `warp-lang` (Apache 2.0) GPU XPBD cloth simulation against GNM Body colliders with fabric-specific tensile/bending stiffness (wool / tweed / cotton) for natural overfit drape, folds, and secondary flow.
+  - **Dynamic `/verify`:** Capture keyframe contact sheet across **24 frames of dynamic motion (arm raise 45° + walk in place)** evaluating non-sticking air gap, dynamic clipping (`< 0.3%`), drape/flow realism, H200 simulation runtime, and Three.js/R3F frame budget.
 - **Role Separation (STRICT):**
   - **Orchestrator & Verifier (Neon):** Owns specs (`CLAUDE.md`, `specs/garment_contract.json`, `specs/eval_rubric.md`), dispatches Builder tasks, performs independent numerical & visual grading, runs dependency license audit, writes final report & executes verified cleanup.
   - **Builder (Claude Code):** Implements code, isolated H200 envs, portable Blender (`bpy`), rendering, and `/verify` captures. **NEVER self-certify Gate PASS.** Only report factual metrics, artifact paths, and observed issues.
