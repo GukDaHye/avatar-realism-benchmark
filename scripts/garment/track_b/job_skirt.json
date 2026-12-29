@@ -1,0 +1,10 @@
+[
+ {
+  "name": "skirt_front_image_body_s4",
+  "garment": "skirt",
+  "view": "front",
+  "frame": "body",
+  "text": null,
+  "seed": 4
+ }
+]

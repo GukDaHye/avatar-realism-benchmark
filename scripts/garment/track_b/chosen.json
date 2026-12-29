@@ -1,0 +1,26 @@
+{
+ "blazer": {
+  "name": "blazer_front_image_vocab_body_s4",
+  "dir": "outputs/track_b/ex_round2",
+  "setting": "image_vocab_body",
+  "seed": 4,
+  "score": 0.5005,
+  "removed_panels": []
+ },
+ "skirt": {
+  "name": "skirt_front_image_body_s4",
+  "dir": "outputs/track_b/ex_image_body",
+  "setting": "image_body",
+  "seed": 4,
+  "score": 0.1958,
+  "removed_panels": []
+ },
+ "shirt": {
+  "name": "shirt_front_image_vocab_body_s5",
+  "dir": "outputs/track_b/ex_round2",
+  "setting": "image_vocab_body",
+  "seed": 5,
+  "score": 0.4938,
+  "removed_panels": []
+ }
+}

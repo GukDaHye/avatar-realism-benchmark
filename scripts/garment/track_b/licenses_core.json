@@ -1,0 +1,138 @@
+[
+ {
+  "name": "Qualcomm-AI-research/garment-gen (SwiftTailor code)",
+  "license": "BSD-3-Clause-Clear",
+  "on_path": true,
+  "source": "vendor/garment-gen/LICENSE",
+  "commercial_risk": "low",
+  "notes": "Grants no patent rights, explicitly. A patent check is needed before product use."
+ },
+ {
+  "name": "SwiftTailor v1.0.0 weights (PatternMaker, GarmentSewer)",
+  "license": "BSD-3-Clause-Clear (repository license)",
+  "on_path": true,
+  "source": "github.com/Qualcomm-AI-research/garment-gen/releases/tag/v1.0.0",
+  "commercial_risk": "medium",
+  "notes": "The release page only says 'Model weights'; no separate weight license is stated, so the repository license is assumed."
+ },
+ {
+  "name": "GarmentCode / pygarment",
+  "license": "MIT",
+  "on_path": true,
+  "source": "vendor/GarmentCode/LICENSE",
+  "commercial_risk": "low",
+  "notes": "Pattern loading and flat box mesh only. Simulation (NVIDIA Warp fork) not installed."
+ },
+ {
+  "name": "CGAL Python bindings (cgal, used by pygarment boxmesh)",
+  "license": "GPL-3.0-or-later",
+  "on_path": true,
+  "source": "package metadata in envs/track_b; import in vendor/GarmentCode/pygarment/meshgen",
+  "commercial_risk": "high",
+  "notes": "Triangulates every pattern panel between PatternMaker and GarmentSewer, inside the conversion process. Shipping the pipeline would bring GPL terms; replace the triangulation (or buy a CGAL license) before product use. Needs legal review."
+ },
+ {
+  "name": "GarmentCode assets/bodies (mean_all and others)",
+  "license": "MIT repository; body derived from mbotsch/GarmentMeasurements (GPL-3.0)",
+  "on_path": false,
+  "source": "vendor/GarmentCode/assets/bodies/Readme.md",
+  "commercial_risk": "medium",
+  "notes": "Copied to a temp folder by the official code; no body geometry reaches our mesh. SMPL average bodies in the same folder are declared CC BY 4.0. Delete the folder contents in a product build."
+ },
+ {
+  "name": "OpenGVLab/InternVL3-2B-Instruct (tokenizer and config; base of PatternMaker)",
+  "license": "MIT, Qwen2.5 part Apache-2.0",
+  "on_path": true,
+  "source": "huggingface.co/OpenGVLab/InternVL3-2B-Instruct README, License section",
+  "commercial_risk": "low",
+  "notes": "Card metadata says license apache-2.0, license_name qwen, and links the Qwen2.5-72B license file; the README text says MIT plus Apache-2.0. The two statements differ."
+ },
+ {
+  "name": "Qwen2.5-1.5B (language model inside InternVL3-2B)",
+  "license": "Apache-2.0",
+  "on_path": true,
+  "source": "huggingface.co/Qwen/Qwen2.5-1.5B",
+  "commercial_risk": "low",
+  "notes": ""
+ },
+ {
+  "name": "InternViT-300M (vision encoder inside InternVL3-2B)",
+  "license": "MIT",
+  "on_path": true,
+  "source": "huggingface.co/OpenGVLab/InternViT-300M-448px-V2_5",
+  "commercial_risk": "low",
+  "notes": ""
+ },
+ {
+  "name": "google/vit-large-patch16-384 (DPT backbone configuration of GarmentSewer)",
+  "license": "Apache-2.0",
+  "on_path": true,
+  "source": "huggingface.co/google/vit-large-patch16-384",
+  "commercial_risk": "low",
+  "notes": "Pretrained origin of the backbone is inferred from the config file name."
+ },
+ {
+  "name": "isl-org/DPT (architecture)",
+  "license": "MIT",
+  "on_path": true,
+  "source": "github.com/isl-org/DPT",
+  "commercial_risk": "low",
+  "notes": ""
+ },
+ {
+  "name": "georgeNakayama/AIpparel-Code (dataset and tokenizer code reused by SwiftTailor)",
+  "license": "MIT",
+  "on_path": true,
+  "source": "github.com/georgeNakayama/AIpparel-Code",
+  "commercial_risk": "low",
+  "notes": ""
+ },
+ {
+  "name": "GarmentCodeData v2 (training data)",
+  "license": "CC BY 4.0",
+  "on_path": false,
+  "source": "research-collection.ethz.ch/handle/20.500.11850/690432",
+  "commercial_risk": "low",
+  "notes": "Attribution required. The page says its body shapes come from a statistical model based on CAESAR and gives no license for that model."
+ },
+ {
+  "name": "GCD-MM captions (training data, AIpparel)",
+  "license": "MIT stated on the model card that INSTALL.md links; the dataset page itself has no license",
+  "on_path": false,
+  "source": "huggingface.co/georgeNakayama/AIpparel",
+  "commercial_risk": "medium",
+  "notes": "Ask the authors before relying on it."
+ },
+ {
+  "name": "NVIDIA Warp fork (cloth simulation)",
+  "license": "not used",
+  "on_path": false,
+  "source": "INSTALL.md step 7, optional",
+  "commercial_risk": "none",
+  "notes": "Not installed."
+ },
+ {
+  "name": "facebook/sam2.1-hiera-large (Gate 1 cutouts)",
+  "license": "Apache-2.0",
+  "on_path": true,
+  "source": "Gate 1",
+  "commercial_risk": "low",
+  "notes": ""
+ },
+ {
+  "name": "google/gnm-v4 (mannequin)",
+  "license": "Apache-2.0",
+  "on_path": true,
+  "source": "Phase 0",
+  "commercial_risk": "low",
+  "notes": ""
+ },
+ {
+  "name": "Blender / bpy 5.2.6 (offline fitting and rendering tool)",
+  "license": "GPL-3.0-or-later",
+  "on_path": true,
+  "source": "blender.org",
+  "commercial_risk": "low as a server tool",
+  "notes": "Output files are not covered by the GPL; shipping bpy inside a product is."
+ }
+]

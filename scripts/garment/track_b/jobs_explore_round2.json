@@ -1,0 +1,626 @@
+[
+ {
+  "name": "blazer_front_image_text_s0",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 0
+ },
+ {
+  "name": "blazer_front_image_text_s1",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 1
+ },
+ {
+  "name": "blazer_front_image_text_s2",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 2
+ },
+ {
+  "name": "blazer_front_image_text_s3",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 3
+ },
+ {
+  "name": "blazer_front_image_text_s4",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 4
+ },
+ {
+  "name": "blazer_front_image_text_s5",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 5
+ },
+ {
+  "name": "shirt_front_image_text_s0",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 0
+ },
+ {
+  "name": "shirt_front_image_text_s1",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 1
+ },
+ {
+  "name": "shirt_front_image_text_s2",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 2
+ },
+ {
+  "name": "shirt_front_image_text_s3",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 3
+ },
+ {
+  "name": "shirt_front_image_text_s4",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 4
+ },
+ {
+  "name": "shirt_front_image_text_s5",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 5
+ },
+ {
+  "name": "blazer_front_image_vocab_s0",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": "The upper garment features long sleeves and lapels with a deep V-neckline. The silhouette is straight and the hem is even.",
+  "seed": 0
+ },
+ {
+  "name": "blazer_front_image_vocab_s1",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": "The upper garment features long sleeves and lapels with a deep V-neckline. The silhouette is straight and the hem is even.",
+  "seed": 1
+ },
+ {
+  "name": "blazer_front_image_vocab_s2",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": "The upper garment features long sleeves and lapels with a deep V-neckline. The silhouette is straight and the hem is even.",
+  "seed": 2
+ },
+ {
+  "name": "blazer_front_image_vocab_s3",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": "The upper garment features long sleeves and lapels with a deep V-neckline. The silhouette is straight and the hem is even.",
+  "seed": 3
+ },
+ {
+  "name": "blazer_front_image_vocab_s4",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": "The upper garment features long sleeves and lapels with a deep V-neckline. The silhouette is straight and the hem is even.",
+  "seed": 4
+ },
+ {
+  "name": "blazer_front_image_vocab_s5",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": "The upper garment features long sleeves and lapels with a deep V-neckline. The silhouette is straight and the hem is even.",
+  "seed": 5
+ },
+ {
+  "name": "shirt_front_image_vocab_s0",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "The upper garment features long sleeves with cuffs and a collar. The silhouette is straight and the hem is even.",
+  "seed": 0
+ },
+ {
+  "name": "shirt_front_image_vocab_s1",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "The upper garment features long sleeves with cuffs and a collar. The silhouette is straight and the hem is even.",
+  "seed": 1
+ },
+ {
+  "name": "shirt_front_image_vocab_s2",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "The upper garment features long sleeves with cuffs and a collar. The silhouette is straight and the hem is even.",
+  "seed": 2
+ },
+ {
+  "name": "shirt_front_image_vocab_s3",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "The upper garment features long sleeves with cuffs and a collar. The silhouette is straight and the hem is even.",
+  "seed": 3
+ },
+ {
+  "name": "shirt_front_image_vocab_s4",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "The upper garment features long sleeves with cuffs and a collar. The silhouette is straight and the hem is even.",
+  "seed": 4
+ },
+ {
+  "name": "shirt_front_image_vocab_s5",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "The upper garment features long sleeves with cuffs and a collar. The silhouette is straight and the hem is even.",
+  "seed": 5
+ },
+ {
+  "name": "blazer_front_image_text_body_s0",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "body",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 0
+ },
+ {
+  "name": "blazer_front_image_text_body_s1",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "body",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 1
+ },
+ {
+  "name": "blazer_front_image_text_body_s2",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "body",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 2
+ },
+ {
+  "name": "blazer_front_image_text_body_s3",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "body",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 3
+ },
+ {
+  "name": "blazer_front_image_text_body_s4",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "body",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 4
+ },
+ {
+  "name": "blazer_front_image_text_body_s5",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "body",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 5
+ },
+ {
+  "name": "shirt_front_image_text_body_s0",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "body",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 0
+ },
+ {
+  "name": "shirt_front_image_text_body_s1",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "body",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 1
+ },
+ {
+  "name": "shirt_front_image_text_body_s2",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "body",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 2
+ },
+ {
+  "name": "shirt_front_image_text_body_s3",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "body",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 3
+ },
+ {
+  "name": "shirt_front_image_text_body_s4",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "body",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 4
+ },
+ {
+  "name": "shirt_front_image_text_body_s5",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "body",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 5
+ },
+ {
+  "name": "blazer_front_image_vocab_body_s0",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "body",
+  "text": "The upper garment features long sleeves and lapels with a deep V-neckline. The silhouette is straight and the hem is even.",
+  "seed": 0
+ },
+ {
+  "name": "blazer_front_image_vocab_body_s1",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "body",
+  "text": "The upper garment features long sleeves and lapels with a deep V-neckline. The silhouette is straight and the hem is even.",
+  "seed": 1
+ },
+ {
+  "name": "blazer_front_image_vocab_body_s2",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "body",
+  "text": "The upper garment features long sleeves and lapels with a deep V-neckline. The silhouette is straight and the hem is even.",
+  "seed": 2
+ },
+ {
+  "name": "blazer_front_image_vocab_body_s3",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "body",
+  "text": "The upper garment features long sleeves and lapels with a deep V-neckline. The silhouette is straight and the hem is even.",
+  "seed": 3
+ },
+ {
+  "name": "blazer_front_image_vocab_body_s4",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "body",
+  "text": "The upper garment features long sleeves and lapels with a deep V-neckline. The silhouette is straight and the hem is even.",
+  "seed": 4
+ },
+ {
+  "name": "blazer_front_image_vocab_body_s5",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "body",
+  "text": "The upper garment features long sleeves and lapels with a deep V-neckline. The silhouette is straight and the hem is even.",
+  "seed": 5
+ },
+ {
+  "name": "shirt_front_image_vocab_body_s0",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "body",
+  "text": "The upper garment features long sleeves with cuffs and a collar. The silhouette is straight and the hem is even.",
+  "seed": 0
+ },
+ {
+  "name": "shirt_front_image_vocab_body_s1",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "body",
+  "text": "The upper garment features long sleeves with cuffs and a collar. The silhouette is straight and the hem is even.",
+  "seed": 1
+ },
+ {
+  "name": "shirt_front_image_vocab_body_s2",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "body",
+  "text": "The upper garment features long sleeves with cuffs and a collar. The silhouette is straight and the hem is even.",
+  "seed": 2
+ },
+ {
+  "name": "shirt_front_image_vocab_body_s3",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "body",
+  "text": "The upper garment features long sleeves with cuffs and a collar. The silhouette is straight and the hem is even.",
+  "seed": 3
+ },
+ {
+  "name": "shirt_front_image_vocab_body_s4",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "body",
+  "text": "The upper garment features long sleeves with cuffs and a collar. The silhouette is straight and the hem is even.",
+  "seed": 4
+ },
+ {
+  "name": "shirt_front_image_vocab_body_s5",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "body",
+  "text": "The upper garment features long sleeves with cuffs and a collar. The silhouette is straight and the hem is even.",
+  "seed": 5
+ },
+ {
+  "name": "blazer_front_image_worn_s0",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "worn",
+  "text": null,
+  "seed": 0
+ },
+ {
+  "name": "blazer_front_image_worn_s1",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "worn",
+  "text": null,
+  "seed": 1
+ },
+ {
+  "name": "blazer_front_image_worn_s2",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "worn",
+  "text": null,
+  "seed": 2
+ },
+ {
+  "name": "blazer_front_image_worn_s3",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "worn",
+  "text": null,
+  "seed": 3
+ },
+ {
+  "name": "blazer_front_image_worn_s4",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "worn",
+  "text": null,
+  "seed": 4
+ },
+ {
+  "name": "blazer_front_image_worn_s5",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "worn",
+  "text": null,
+  "seed": 5
+ },
+ {
+  "name": "shirt_front_image_worn_s0",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "worn",
+  "text": null,
+  "seed": 0
+ },
+ {
+  "name": "shirt_front_image_worn_s1",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "worn",
+  "text": null,
+  "seed": 1
+ },
+ {
+  "name": "shirt_front_image_worn_s2",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "worn",
+  "text": null,
+  "seed": 2
+ },
+ {
+  "name": "shirt_front_image_worn_s3",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "worn",
+  "text": null,
+  "seed": 3
+ },
+ {
+  "name": "shirt_front_image_worn_s4",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "worn",
+  "text": null,
+  "seed": 4
+ },
+ {
+  "name": "shirt_front_image_worn_s5",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "worn",
+  "text": null,
+  "seed": 5
+ },
+ {
+  "name": "blazer_front_image_text_worn_s0",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "worn",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 0
+ },
+ {
+  "name": "blazer_front_image_text_worn_s1",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "worn",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 1
+ },
+ {
+  "name": "blazer_front_image_text_worn_s2",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "worn",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 2
+ },
+ {
+  "name": "blazer_front_image_text_worn_s3",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "worn",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 3
+ },
+ {
+  "name": "blazer_front_image_text_worn_s4",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "worn",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 4
+ },
+ {
+  "name": "blazer_front_image_text_worn_s5",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "worn",
+  "text": "a long-sleeve blazer jacket with lapel collar",
+  "seed": 5
+ },
+ {
+  "name": "shirt_front_image_text_worn_s0",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "worn",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 0
+ },
+ {
+  "name": "shirt_front_image_text_worn_s1",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "worn",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 1
+ },
+ {
+  "name": "shirt_front_image_text_worn_s2",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "worn",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 2
+ },
+ {
+  "name": "shirt_front_image_text_worn_s3",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "worn",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 3
+ },
+ {
+  "name": "shirt_front_image_text_worn_s4",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "worn",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 4
+ },
+ {
+  "name": "shirt_front_image_text_worn_s5",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "worn",
+  "text": "a long-sleeve button-down shirt with collar and cuffs",
+  "seed": 5
+ },
+ {
+  "name": "skirt_front_image_text_s0",
+  "garment": "skirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "a pencil skirt with waistband",
+  "seed": 0
+ },
+ {
+  "name": "skirt_front_image_text_s1",
+  "garment": "skirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "a pencil skirt with waistband",
+  "seed": 1
+ },
+ {
+  "name": "skirt_front_image_text_s2",
+  "garment": "skirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "a pencil skirt with waistband",
+  "seed": 2
+ },
+ {
+  "name": "skirt_front_image_text_s3",
+  "garment": "skirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "a pencil skirt with waistband",
+  "seed": 3
+ },
+ {
+  "name": "skirt_front_image_text_s4",
+  "garment": "skirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "a pencil skirt with waistband",
+  "seed": 4
+ },
+ {
+  "name": "skirt_front_image_text_s5",
+  "garment": "skirt",
+  "view": "front",
+  "frame": "fill",
+  "text": "a pencil skirt with waistband",
+  "seed": 5
+ }
+]

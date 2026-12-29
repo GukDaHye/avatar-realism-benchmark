@@ -1,0 +1,10 @@
+[
+ {
+  "name": "shirt_front_image_vocab_body_s5",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "body",
+  "text": "The upper garment features long sleeves with cuffs and a collar. The silhouette is straight and the hem is even.",
+  "seed": 5
+ }
+]

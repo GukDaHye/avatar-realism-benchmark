@@ -1,0 +1,146 @@
+[
+ {
+  "name": "blazer_front_image_s0",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 0
+ },
+ {
+  "name": "blazer_front_image_s1",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 1
+ },
+ {
+  "name": "blazer_front_image_s2",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 2
+ },
+ {
+  "name": "blazer_front_image_s3",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 3
+ },
+ {
+  "name": "blazer_front_image_s4",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 4
+ },
+ {
+  "name": "blazer_front_image_s5",
+  "garment": "blazer",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 5
+ },
+ {
+  "name": "skirt_front_image_s0",
+  "garment": "skirt",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 0
+ },
+ {
+  "name": "skirt_front_image_s1",
+  "garment": "skirt",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 1
+ },
+ {
+  "name": "skirt_front_image_s2",
+  "garment": "skirt",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 2
+ },
+ {
+  "name": "skirt_front_image_s3",
+  "garment": "skirt",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 3
+ },
+ {
+  "name": "skirt_front_image_s4",
+  "garment": "skirt",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 4
+ },
+ {
+  "name": "skirt_front_image_s5",
+  "garment": "skirt",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 5
+ },
+ {
+  "name": "shirt_front_image_s0",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 0
+ },
+ {
+  "name": "shirt_front_image_s1",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 1
+ },
+ {
+  "name": "shirt_front_image_s2",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 2
+ },
+ {
+  "name": "shirt_front_image_s3",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 3
+ },
+ {
+  "name": "shirt_front_image_s4",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 4
+ },
+ {
+  "name": "shirt_front_image_s5",
+  "garment": "shirt",
+  "view": "front",
+  "frame": "fill",
+  "text": null,
+  "seed": 5
+ }
+]
