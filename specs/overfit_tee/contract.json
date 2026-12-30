@@ -129,7 +129,7 @@
     "isolation_clean_required": true
   },
   "license_policy": {
-    "allowed_runtime_licenses": ["Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "BSD-3-Clause-Clear", "MPL-2.0", "PSF", "ISC", "Zlib", "DINOv3-Commercial"],
+    "allowed_runtime_licenses": ["Apache-2.0", "MIT", "MIT-CMU", "BSD-2-Clause", "BSD-3-Clause", "BSD-3-Clause-Clear", "MPL-2.0", "PSF", "ISC", "Zlib", "DINOv3-Commercial", "NVIDIA-CUDA-Runtime"],
     "banned_packages_and_weights": [
       "nvdiffrast",
       "cubvh",
