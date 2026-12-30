@@ -4,7 +4,8 @@
 모든 트랙은 **역할 분리(Orchestrator & Verifier 독립 채점 vs Builder 구현)**, **동일 ACES 2.0 (+0.75 EV) · 중립 5600K 스튜디오 HDRI · FOV 40° `/verify` 하네스**, **하위 의존성 라이선스 전수 감사** 원칙하에 검증되었습니다.
 
 - **Part 1 — Avatar Realism Benchmark (`v1-avatar-realism-benchmark`):** 민머리 실사 GNM 얼굴 파이프라인 검증(Gate 1) 후 동일 얼굴 기반 **`Track A (GNM Body)` vs `Track B (SAM 3D Body → MHR)`** 비교 (RTX 5080 16GB)
-- **Part 2 — Garment Conversion Benchmark (`main` + `garment-track-*` / `garment-phase25`):** 확정 GNM 마네킹(`37,105` 정점, Apache 2.0) 위에 2D 의상 사진을 3D 착용 의상으로 변환하는 **`Track A (TRELLIS.2 1024³/1536³)` vs `Track B (SwiftTailor)` vs `Track C (GNM 템플릿)` vs `Track D (SAM 3D Objects)`** × **Mode 1(앞면 단독) vs Mode 2(앞+뒤)** × **Phase 2.5 오버핏 동적 모션(`RWT + SpringBone` vs `NVIDIA Warp GPU XPBD`)** 풀스펙 비교 (H200 NVL 141GB)
+- **Part 2 — Garment Conversion Benchmark (`garment-track-*` / `garment-phase25`):** 확정 GNM 마네킹(`37,105` 정점, Apache 2.0) 위에 2D 의상 사진 3종(블레이저·트위드 스커트·구김 셔츠)을 3D 착용 의상으로 변환하는 **`Track A (TRELLIS.2 1024³/1536³)` vs `Track B (SwiftTailor)` vs `Track C (GNM 템플릿)` vs `Track D (SAM 3D Objects)`** × **Mode 1/2** × **Phase 2.5 동적 물리** 비교 (H200 NVL 141GB)
+- **Part 3 — Overfit White Lettering Tee Benchmark & Standalone Web GLB (`main` + `GukDaHye/overfit-tee-*`):** 흰 배경 위 흰색 대각선 필기체(`Creativity doesn't sleep`) 오버핏 반팔 티셔츠 1종을 대상으로 **Mode 1(앞면 단독 → 뒷면 추론) vs Mode 2(앞+뒤 2장)**, **Track C vs Track A(NC·GPL 완전 제거판)**, **Physics 1(`rin-23` MIT RWT+SpringBone) vs Physics 2(`NVIDIA Warp` GPU XPBD → `int16` 캐시, 24프레임)**, **동료 웹사이트 공유용 단독 `.glb`(`<model-viewer>` 오프라인 360°)**까지 End-to-End 검증 완료 (H200 NVL 141GB + 실제 Chrome WebGL2 R3F)
 
 ---
 
@@ -108,7 +109,84 @@
 
 ---
 
-## 하위 의존성 라이선스 감사 핵심 발견 ([`reports/license_audit.md`](reports/license_audit.md))
+## Part 3. Overfit White Lettering Tee Benchmark & Standalone Web GLB (`overfit-tee-benchmark`)
+
+> 상세 리포트: [`reports/overfit_tee/final_comparison.md`](reports/overfit_tee/final_comparison.md) · 라이선스 감사: [`reports/overfit_tee/license_audit.md`](reports/overfit_tee/license_audit.md) · 계약/루브릭: [`specs/overfit_tee/contract.json`](specs/overfit_tee/contract.json), [`specs/overfit_tee/eval_rubric.md`](specs/overfit_tee/eval_rubric.md) · 동료 웹 공유 패키지: [`deliverables/overfit_tee_web_share/`](deliverables/overfit_tee_web_share/)
+
+### 3.1 실험 설계 및 핵심 검증 목표
+기존 확정 GNM 마네킹 위에 **극한 난이도 신규 의상 1종(밝은 `#f4f4f4` 배경 위 흰색 크루넥 오버핏 반팔 티셔츠 · 앞면 대각선 검은 필기체 `Creativity doesn't sleep` · 뒷면 완전 무지)**을 적용해 다음 4가지를 독립 검증했습니다.
+1. **흰 옷 + 밝은 배경 경계 보존 & 흰색 노출 제어:** `SAM 2.1` + 경계 리파인먼트(잔여 그림자 0 px), 알베도 상한 `sRGB ≤ 0.88` + ACES 2.0 소프트 키 라이트로 **흰색 날아감(클리핑 화이트 `0%`) 없이 세로 드레이프 주름 보존**.
+2. **2×2 공정 비교 (`Track C` vs `Track A` × `Mode 1` vs `Mode 2`):** 앞면 1장만으로 무지 뒷판을 추론하는 Mode 1의 실사용 가능성과 Mode 2(앞+뒤 2장) 추가 이득을 동일 조건(Cycles 6뷰 + 실제 Headless Chrome WebGL2 React Three Fiber 3뷰)으로 채점.
+3. **24프레임 복합 동적 모션 (`Physics 1` vs `Physics 2`):** 팔 90° 외전(`F00–07`) + 제자리 걷기 1주기(`F08–15`) + 상체 좌우 ±25° 회전(`F16–23`)에서 **`rin-23` MIT RWT + 라이브 JS `SpringBone`** vs **`NVIDIA Warp` GPU XPBD → `int16` 버텍스 캐시** 비교(동적 뚫림 `< 0.05%` 관문).
+4. **동료 웹사이트 공유용 단독 `.glb` 패키징:** 아바타를 제거한 단독 의상 Draco `.glb`(중심 `(0,0,0)` 정렬, 2K 무손실 PNG 필기체, 내부 음영 비침 방지) + 오프라인 `<model-viewer>` 360° 뷰어 검증.
+
+![Overfit Tee Phase 2 2x2 Comparison Sheet](reports/overfit_tee/phase2_2x2_comparison_sheet.png)
+
+### 3.2 Phase 2 (Gate 2) — 2×2 정량·시각 채점표 (Pass/Fail 선행 관문 + 100점 시각 채점 + Visual Veto)
+
+| 비교 항목 | Pass 기준 | Track C × Mode 2 | Track C × Mode 1 | Track A × Mode 2 | Track A × Mode 1 |
+|---|---:|---:|---:|---:|---:|
+| **독립 시각 채점 (100점 환산)** | `≥ 80` (Veto `< 50`) | **94.7 — PASS (1위)** | **93.3 — PASS (2위)** | **82.7 — PASS (3위)** | **38.0 — VISUAL VETO FAIL** |
+| **정적 바디 뚫림률 (Dense / Web GLB)** | `< 0.05%` | **0.000% / 0.000%** | **0.000% / 0.000%** | **0.000% / 0.000%** | **0.000% / 0.000%** |
+| **공기층 p50: 가슴 / 허리 / 등 / 소매끝 (mm)** | `≥14/22/16/18` | **17.2 / 55.5 / 41.9 / 28.9** | **17.3 / 53.8 / 43.4 / 77.7** | **17.9 / 59.6 / 49.6 / 40.1** | **17.9 / 59.6 / 49.6 / 40.1** |
+| **알베도 최대 sRGB / 클리핑 화이트** | `≤ 0.88` / `≤ 2.0%` | **0.867 / 0.0%** | **0.867 / 0.0%** | **0.859 / 0.0%** | **0.847 / 0.0%** |
+| **옆선 심 연속성 (`side_seam_delta_e`)** | `≤ 2.0` 우수 | **0.262** | **0.151** | **0.023** | **0.150** |
+| **뒷면 잉크 번짐 / 고스팅 (%)** | `≤ 0.05%` | **0.0% / 0.0%** | **0.0% / 0.0%** | **0.0% / 0.0%** | **0.0%*** *(Seed 42; 타 4시드 1.1–12.1%)* |
+| **Web 삼각형 / Draco GLB 크기** | `≤ 28K` / `≤ 6 MB` | **26,960 / 1.60 MB** | **26,960 / 1.59 MB** | **22,013 / 2.63 MB** | **22,013 / 1.18 MB** |
+| **실제 Chrome WebGL2 R3F (3회 중앙값)** | 기록 | **4.02 ms/frame** | **4.07 ms/frame** | **7.98 ms/frame** | **8.14 ms/frame** |
+| **H200 자체 피크 VRAM (잔류)** | 기록 (`0 MiB`) | **0.98 GB** (`0 MiB`) | **0.98 GB** (`0 MiB`) | **24.23 GB** *(low 9.47 GB)* | **24.23 GB** *(low 9.47 GB)* |
+| **순수 상업 라이선스 감사** | `PASS` | **PASS** (Apache/MIT/BSD) | **PASS** | **PASS** (NC 3종+GPL 2종 제거) | **PASS** |
+
+#### 주요 시각 관찰 결과 (Mode 1 vs Mode 2 & Track C vs Track A)
+- **Track C Mode 1의 실용성 입증 (`93.3` vs `94.7`):** 앞면의 잉크 없는 흰 원단 패치에서만 무지 뒷판을 합성해 뒷면 레터링 번짐·미러링·고스팅이 구조적으로 **`0.0%`**, 옆선 `ΔE2000 0.151`, 실루엣 IoU `0.985`를 기록했습니다. 무지 뒷판 기본 티셔츠는 앞면 1장만으로 Mode 2의 98.5% 품질을 달성하며, 뒷면 프린트·절개 SKU에만 Mode 2(`+0.05 s`, `+0 GB VRAM`)를 요구하는 전략이 최적입니다.
+- **Track A (`TRELLIS.2-4B`) Mode 1의 본질적 한계 (Visual Veto `38/100`):** 공식 단일 이미지 추론을 5개 시드로 검증한 결과, **5개 시드 전부에서 앞면 대각선 필기체가 판독 불가한 먹물 얼룩으로 뭉개졌으며(IoU `0.03–0.07`, 획 `69–81%` 소실)**, **5개 중 4개 시드(Seed 1~4)에서 무지 뒷판에 `1.08–12.14%`의 허위 검정 얼룩을 환각**했습니다. (공식 예제·굵은 대각선 바 교차 검증으로 파이프라인 버그가 아닌 3D 잠재 텍스처 디코더의 미세 타이포그래피 한계임을 확인.) Mode 2로 2K 사진을 평탄화 UV에 재투영(`+2.5 s`)해야 비로소 필기체가 살아나지만(`82.7/100`), 넥 시보리 부재·겨드랑이 미세 주름·24배 높은 VRAM 부담이 남습니다.
+
+### 3.3 Phase 2.5 — 24프레임 복합 동적 모션 비교 (`Physics 1` vs `Physics 2`, Track C Mode 2 기준)
+
+| 비교 항목 | Physics 1 (`rin-23` MIT RWT + 라이브 `SpringBone`) | Physics 2 (`NVIDIA Warp` GPU XPBD → `int16` 캐시) |
+|---|---:|---:|
+| **독립 시각 채점 (동적 25점 / 100점 총점)** | **17.5 / 25 → 87.5 / 100 (PASS)** | **21.5 / 25 → 92.0 / 100 (PASS)** |
+| **24f 동적 뚫림률 (평균 / 피크, Dense·Web·Chrome)** | **0.000% / 0.000%** (내부 정점 0) | **0.000% / 0.000%** (내부 정점 0) |
+| **밑단 / 소매끝 출렁임 p95 (mm)** | `56.7 mm` / `11.8 · 16.1 mm` | **`99.3 mm`** / **`110.9 · 99.7 mm`** |
+| **천 신장률 p99 (전 프레임 / 최악 프레임)** | `26.3%` / `76.2% (F04 겨드랑이 당김)` | **`4.48%`** / **`7.22% (F03)`** |
+| **H200 VRAM / 계산 시간** | **`0.00 GB`** / CPU **`10.7 s`** | **`0.70 GB`** / Cold `26.3 s` · Warm **`18.8 s`** (24f) |
+| **웹 배포 페이로드** | **단일 GLB `1.67 MB`** (17본, 6스프링) | **총 `3.22 MB`** (`1.60 MB` GLB + `1.50 MB` `int16` + `0.12 MB` 토폴로지) |
+| **실제 Chrome WebGL2 R3F (티셔츠 단독 / 바디 포함)** | **`0.62 ms`** / `1.54 ms` (60fps) | **`0.68 ms`** / `1.42 ms` (60fps) |
+| **관찰된 장단점** | 넥라인 고정·무한 루프 끊김 0·임의 포즈 즉시 대응 / 단 F04 팔 90° 거상 시 소매가 뻣뻣한 날개처럼 펴지고 새 주름 미생성 | F04 어깨·등판 가로 주름과 걷기·회전 시 실제 면 저지 출렁임 구현 / 단 격렬 회전 시 넥라인 최대 57 mm 미끄러짐·루프 경계 55 mm 점프(settle tail로 보완 가능) |
+| **용도별 최종 추천** | **실시간 인터랙티브 R3F 60fps 뷰어** | **고실사 룩북 · 턴테이블 · 프리뷰** |
+
+### 3.4 Phase 3 — 동료 웹사이트 공유용 단독 의상 패키지 (`deliverables/overfit_tee_web_share/`)
+- **전달 기본 파일:** [`overfit_tee_standalone.glb`](deliverables/overfit_tee_web_share/overfit_tee_standalone.glb) (`3.862 MB`, Track C × Mode 2 우승본) · **Mode 1 참고본:** [`overfit_tee_standalone_mode1_ref.glb`](deliverables/overfit_tee_web_share/overfit_tee_standalone_mode1_ref.glb) (`3.853 MB`)
+- **마감 검수 ([`standalone_metrics.json`](deliverables/overfit_tee_web_share/standalone_metrics.json)):** 바운딩 박스 중심 `(0, 0, 0)` 오차 **`0.005 mm`**, Draco `4/4`, 무손실 2K PNG `base_color`(`albedo_white_srgb_max 0.8588`, 클리핑 화이트 `0%`), 목·소매·밑단 **내부 13% 어두운 음영 처리(`L* 74.54` vs 외부 `85.68`, `open_edges 0`, `doubleSided: true`)**, 로컬 `model-viewer 4.4.0` + `Draco WASM` 내장으로 **외부 네트워크 요청 0건 · 콘솔 오류 0건 · 로드 154 ms** 검증 완료.
+
+<details>
+<summary>Part 3 통합 시트 · Phase 2.5 동적 스트립(Cycles & WebGL2 R3F) · 단독 &lt;model-viewer&gt; 검수 시트 보기</summary>
+
+![Standalone Model Viewer Preview](deliverables/overfit_tee_web_share/standalone_web_preview_sheet.png)
+![Phase 2.5 Cycles Dynamic Strip](reports/overfit_tee/physics1_vs_physics2_cycles_strip.png)
+![Phase 2.5 WebGL2 R3F Dynamic Strip](reports/overfit_tee/physics1_vs_physics2_r3f_strip.png)
+![Overfit Tee Unified Overview](reports/overfit_tee/unified_comparison_sheet.png)
+
+</details>
+
+---
+
+## 주요 시행착오 및 재발 방지 기록 (Troubleshooting & Lessons Learned · [`CLAUDE.md`](CLAUDE.md))
+
+전 단계(Part 1~3)에서 실제 부딪혀 원인을 규명하고 코드·테스트로 영구 봉쇄한 핵심 시행착오입니다.
+
+| 영역 | 발생 결함 (증상) | 근본 원인 | 재발 방지 규칙 (적용 완료) |
+|---|---|---|---|
+| **세그멘테이션** | 흰 티셔츠의 목·어깨 경계가 깎이거나 8px 계단처럼 울렁임 | 배경(`239`)과 옷의 밝기 차가 1그레이레벨에 불과하고 JPEG 8px 블록 노이즈 존재 | `SAM 2.1` 입력을 205–255 대비 확장 후 원본 프로파일로 경계 배치 + 저차 곡선 피팅; 10배 대비 원본 오버레이로 육안 검수 |
+| **타이포그래피 & 흰색 노출** | 얇은 필기체 획이 점선처럼 끊기고, 웹 GLB에서만 알베도가 `sRGB 0.918`(>0.88)로 초과 | 픽셀 미만 얇은 획의 위상 변화 + JPEG q90 압축 링잉이 검은 획 옆 흰 픽셀을 오버슈트 | 스트로크 방향 스무딩 후 피크 기반 경계 추출(`upscale_ink`); 원단 `0.845` 기준·`0.86` 클립 + **무손실 2K PNG 또는 JPEG q97** 강제 |
+| **Blender 5.2 glTF 내보내기** | Draco 옵션을 켜도 무압축 GLB가 저장되고, Sheen `0.32`가 웹에서 `1.0`으로 번들거림 | `bpy 5.2.6` 휠에 `libbf_intern_draco_bridge.so` 누락(무음 실패) + glTF 익스포터가 Sheen Weight를 버리고 Tint만 기록 | `draco-glb`(`gltf-transform`+`draco3dgltf`) 별도 압축 후 JSON 검증; `weight × tint`를 tint에 선반영 + `/verify`에서 `sheen_weight_web` 검사 |
+| **숨은 GPL / NC 라이선스 5종** | 메타데이터만 볼 때 통과했으나 실제 실행·환경 트리에서 금지 패키지 적발 | ① `TRELLIS.2`의 `cuBVH`(NVIDIA NC)·`RMBG-2.0`(CC BY-NC)·`plyfile`(GPL)·`easydict`(LGPL), ② `sentfromspacevr` RWT(GPL-3.0), ③ **PyPI `libigl` 휠 내부 `igl/copyleft/cgal`(GPL-3.0)** | 패키지 메타데이터가 아닌 **실제 `sys.modules` + 설치 폴더 트리 전수 스캔** 적용; `libigl` 완전 제거 후 순수 NumPy/SciPy `geom.py`(가중치 오차 ≤ `0.00016`)로 `rin-23`(MIT) 구동 |
+| **XPBD 물리 & 동적 검증** | 뚫림 `0%`인데 겨드랑이가 76% 늘어나거나 단일 정점이 1200% 튀어 천을 관통 | 스키닝 90° 팔 들기 웹빙 + Warp `mesh_query_point_sign_normal`이 겨드랑이 바깥 20–60 mm 지점을 내부로 오탐 + CPU 잡에서 Warp 임포트 시 436 MiB CUDA 컨텍스트 생성 | 뚫림률과 **프레임별 신장률 p99** 병행 판정; 12 mm 초과 음수 부호 무시 + winding number 이중 검증; CPU 잡은 `CUDA_VISIBLE_DEVICES=""` 선지정; 동적 GLB AO 강도 `0.4` |
+| **오프라인 `<model-viewer>` & 단독 셸** | 단독 의상 외부에 회색 얼룩이 비치고 오프라인 환경에서 Draco 로딩 실패 | 안쪽 면 행 간소화 시 긴 삼각형이 오목 주름을 1.4 mm 뚫고 나옴 + `<model-viewer>` 기본값이 `gstatic.com`에서 Draco WASM 요청 | 안쪽/바깥쪽 쿼드 대각선 일치 + `inside_poking_through` 검사; `vendor/draco/` 로컬 내장 및 `ModelViewerElement.dracoDecoderLocation` 선지정 후 외부 호스트 차단 테스트 |
+
+---
+
+## 하위 의존성 라이선스 감사 핵심 발견 ([`reports/license_audit.md`](reports/license_audit.md), [`reports/overfit_tee/license_audit.md`](reports/overfit_tee/license_audit.md))
 
 1. **`TRELLIS.2` 이중 비상업 함정 발견 & 우회 실증:** `nvdiffrast`(NVIDIA NC)와 `briaai/RMBG-2.0`(CC BY-NC 4.0) 외에, MIT로 표기된 **`CuMesh` 내부 서브모듈 `third_party/cubvh/LICENSE_NVIDIA`**가 NVIDIA Instant-NGP 비상업 라이선스임을 적발. 본 벤치마크에서 **3종 모두 미로드·완전 대체**(자체 PyTorch UV 래스터라이저 IoU **`0.99995`**, Gate 1 `SAM 2` Apache-2.0)에 성공했습니다.
 2. **`sentfromspacevr/robust-weight-transfer` GPL-3.0 오기 적발:** 흔히 MIT로 알려진 블렌더 애드온의 실제 `LICENSE`가 **`GPL-3.0`**임을 적발. 원저자 **`rin-23/RobustSkinWeightsTransferCode` (`MIT`)** + `libigl` (`MPL-2.0`) 교차 검증 결과 **p95 `0.07~0.36 mm` 이내 동일 스키닝** 확인.
@@ -118,25 +196,25 @@
 
 ---
 
-## 원격 H200 서버 격리 및 원복 검증 ([`reports/cleanup_verification.txt`](reports/cleanup_verification.txt))
+## 원격 H200 서버 격리 및 상태 검증
 
-- **격리 준수:** 전 구간 `sudo`/`apt` 0회, `/home/higgs/garment-bench` 단일 폴더 격리(`isolation_clean: true`), 전역 dotfiles(`.bashrc`/`.profile`/`.bash_logout`) SHA-256 100% 불변, `~/.cache/huggingface` 등 외부 캐시 0건.
-- **자동 원복 완료:** 로컬 무결성 게이트(리포트·통합 시트·최종 `.glb` 39종 `> 0 bytes`) 통과 후 `/home/higgs/garment-bench` 및 `/tmp/gpu_garment.lock` 삭제, `nvidia-smi` **`0 MiB` / 프로세스 0**, `df -h /` 초기 **`23G (2%)`** 복구 확인 및 원격 `~/.ssh/authorized_keys` 임시 키 1줄 제거 마감.
+- **Part 2 (`garment-bench`, [`reports/cleanup_verification.txt`](reports/cleanup_verification.txt)):** `sudo`/`apt` 0회, `/home/higgs/garment-bench` 단일 폴더 격리, 로컬 무결성 게이트(39종 `> 0 bytes`) 통과 후 원격 폴더·락·임시 SSH 키 완전 원복(`nvidia-smi 0 MiB`, `df 23G` 복구).
+- **Part 3 (`garment-tee-bench`, [`reports/overfit_tee/cleanup_verification.txt`](reports/overfit_tee/cleanup_verification.txt)):** 동일 H200 서버 타 프로젝트 동시 실행 규칙에 따라 `/home/higgs/garment-tee-bench` 단일 격리 + `/tmp/gpu_tee.lock`으로 완주 후 **로컬 무결성 20/20 통과 및 본인 소속 GPU 프로세스 0건(VRAM 완전 반환)** 검증 완료. 운영 규칙 변경에 따라 원격 폴더·`.env`·`~/.ssh/authorized_keys`는 삭제하지 않고 보존.
 
 ---
 
 ## 저장소 구조 및 브랜치 안내
 
 - **`main` 브랜치:**
-  - `reports/`: 최종 리포트([`final_comparison.md`](reports/final_comparison.md), [`final_garment_comparison.md`](reports/final_garment_comparison.md), [`license_audit.md`](reports/license_audit.md), [`cleanup_verification.txt`](reports/cleanup_verification.txt)) 및 통합 비교 시트
-  - `specs/`: [`skin_spec.json`](specs/skin_spec.json), [`garment_contract.json`](specs/garment_contract.json), [`eval_rubric.md`](specs/eval_rubric.md)
-  - `CLAUDE.md`: 아키텍처 규칙 및 전 단계 누적 시행착오·재발 방지 규칙
-  - `scripts/`: Phase 0·1·2(아바타 Track A/B) 및 의상 Phase 0·1(`/verify`, `SAM 2`, `fit_garment.py`) 코드
-  - `assets/`: 고정 테스트 사진 9장(셀카·전신 2장·의상 앞/뒤 6장) 및 확정 GNM 마네킹(`gnm_mannequin.glb`)
+  - `reports/`: Part 1([`final_comparison.md`](reports/final_comparison.md)), Part 2([`final_garment_comparison.md`](reports/final_garment_comparison.md), [`license_audit.md`](reports/license_audit.md)), Part 3([`overfit_tee/final_comparison.md`](reports/overfit_tee/final_comparison.md), [`overfit_tee/license_audit.md`](reports/overfit_tee/license_audit.md), [`overfit_tee/cleanup_verification.txt`](reports/overfit_tee/cleanup_verification.txt)) 및 통합 비교 시트
+  - `deliverables/overfit_tee_web_share/`: 동료 웹사이트 공유용 단독 Draco `.glb`(Mode 2 기본본 + Mode 1 참고본), 오프라인 `<model-viewer>` `index.html`, `vendor/`(`model-viewer` + Draco WASM), 검수 시트
+  - `specs/`: [`skin_spec.json`](specs/skin_spec.json), [`garment_contract.json`](specs/garment_contract.json), [`eval_rubric.md`](specs/eval_rubric.md), [`overfit_tee/contract.json`](specs/overfit_tee/contract.json), [`overfit_tee/eval_rubric.md`](specs/overfit_tee/eval_rubric.md)
+  - `CLAUDE.md`: 아키텍처 규칙 및 Part 1~3 전 단계 누적 시행착오·재발 방지 규칙
+  - `scripts/`: Part 1(아바타), Part 2(의상 3종), Part 3(`scripts/overfit_tee/` H200 부트스트랩·`/verify` Cycles+WebGL2 R3F·Gate 1·시트 생성)
+  - `assets/`: 고정 테스트 사진 11장(셀카·전신 2장·의상 앞/뒤 6장·오버핏 레터링 티 앞/뒤 2장) 및 확정 GNM 마네킹(`gnm_mannequin.glb`)
 - **태그 & 트랙별 구현 브랜치:**
   - `v1-avatar-realism-benchmark`: Part 1 아바타 벤치마크 완료 스냅샷
-  - `garment-track-a`: Track A (`TRELLIS.2-4B` `1024³`/`1536³` + `nvdiffrast`/`cuBVH`-free UV 베이크)
-  - `garment-track-b`: Track B (`SwiftTailor` PatternMaker + GarmentSewer)
-  - `garment-track-c`: Track C (`GNM 표준 템플릿` + PBR 투영)
-  - `garment-track-d`: Track D (`SAM 3D Objects` 대조군)
-  - `garment-phase25`: Phase 2.5 (`RWT + SpringBone` vs `NVIDIA Warp GPU XPBD` 24프레임 동적 비교)
+  - `garment-track-a` / `b` / `c` / `d` / `garment-phase25`: Part 2 의상 3종 트랙별 및 동적 물리 구현
+  - `GukDaHye/overfit-tee-track-c`: Part 3 Track C (GNM 오버핏 패턴 + 정적 Warp XPBD + 단독 웹 패키징 스크립트)
+  - `GukDaHye/overfit-tee-track-a`: Part 3 Track A (`TRELLIS.2-4B` `1024³` NC 3종 + `plyfile`/`easydict` 제거판)
+  - `GukDaHye/overfit-tee-phase25`: Part 3 Phase 2.5 (`rin-23` MIT RWT + 순수 NumPy/SciPy `geom.py` + 라이브 `SpringBone` vs `NVIDIA Warp` GPU XPBD `int16` 캐시 + 실제 R3F WebGL2 계측)
