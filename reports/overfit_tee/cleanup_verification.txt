@@ -1,0 +1,17 @@
+=== OWN PROCESS CHECK ===
+No lingering /home/higgs/garment-tee-bench processes found.
+REMAINING_OWN_PROCESSES=0
+=== OWN GPU PROCESS CHECK ===
+OWN_GPU_PROCESS_COUNT=0
+OTHER_CONCURRENT_GPU_PROCESS_COUNT=1
+  OTHER_GPU: 1666566, ../../envs/track1/bin/python, 80142 MiB | cwd=/home/higgs/turntable-vton-bench/worktrees/track_1
+=== REMOTE PRESERVATION VERIFICATION (AUTO-CLEANUP DISABLED PER USER OVERRIDE) ===
+garment_tee_bench_dir_preserved= True
+env_file_preserved= True
+authorized_keys_preserved= True count= 1 comments= ['hair-bench-temp']
+other_concurrent_projects_untouched= ['turntable-vton-bench']
+=== GPU SUMMARY ===
+NVIDIA H200 NVL, 143771 MiB, 80151 MiB, 63006 MiB
+=== DISK SUMMARY ===
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/mapper/ubuntu--vg-ubuntu--lv  2.0T  272G  1.6T  15% /

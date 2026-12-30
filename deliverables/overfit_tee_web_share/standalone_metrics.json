@@ -1,0 +1,551 @@
+{
+ "note": "Measurements only, no verdict.",
+ "created_at": "2026-12-30 17:49:22+0900",
+ "models": {
+  "overfit_tee_standalone.glb": {
+   "source": "Track C mode2, static XPBD settled mesh",
+   "sha256": "3921140beec7cebb6ba55c328871ec2181e03fe57c5aba7bb480bcc6a4758f59",
+   "bytes": 3861976,
+   "size_mb": 3.862,
+   "size_mib": 3.683,
+   "draco_in_extensionsRequired": true,
+   "draco_primitives": "4/4",
+   "extensions_used": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_sheen",
+    "KHR_materials_specular"
+   ],
+   "triangles": 39584,
+   "primitives": {
+    "tee_jersey": {
+     "triangles": 20688,
+     "vertices": 10984
+    },
+    "tee_rib": {
+     "triangles": 432,
+     "vertices": 365
+    },
+    "tee_jersey_inside": {
+     "triangles": 18176,
+     "vertices": 9472
+    },
+    "tee_rib_inside": {
+     "triangles": 288,
+     "vertices": 219
+    }
+   },
+   "nan_or_inf_values": 0,
+   "bbox_min_m": [
+    -0.345564,
+    -0.323024,
+    -0.168142
+   ],
+   "bbox_max_m": [
+    0.345565,
+    0.323031,
+    0.168131
+   ],
+   "bbox_center_m": [
+    1e-06,
+    3e-06,
+    -5e-06
+   ],
+   "bbox_size_m": [
+    0.6911,
+    0.6461,
+    0.3363
+   ],
+   "node_transforms": [],
+   "open_edges": 0,
+   "edges_with_more_than_two_faces": 0,
+   "edges_with_inconsistent_winding": 0,
+   "images": [
+    {
+     "name": "tee_base_color",
+     "size": [
+      2048,
+      2048
+     ],
+     "mime": "image/png",
+     "bytes": 2303075
+    },
+    {
+     "name": "tee_orm",
+     "size": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg",
+     "bytes": 394398
+    },
+    {
+     "name": "tee_jersey_normal",
+     "size": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg",
+     "bytes": 828275
+    },
+    {
+     "name": "tee_rib_normal",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 71373
+    },
+    {
+     "name": "tee_sheen",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 29224
+    },
+    {
+     "name": "tee_inside_orm",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 68927
+    }
+   ],
+   "all_images_embedded": true,
+   "double_sided_all": true,
+   "sheen_color_factor": {
+    "tee_jersey": [
+     0.28,
+     0.28,
+     0.28
+    ],
+    "tee_rib": [
+     0.28,
+     0.28,
+     0.28
+    ],
+    "tee_jersey_inside": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "tee_rib_inside": [
+     0.12,
+     0.12,
+     0.12
+    ]
+   },
+   "albedo_white_srgb_max": 0.8588,
+   "exterior_cotton_L": 85.68,
+   "interior_cotton_L": 74.54,
+   "interior_darker_pct": 13.0,
+   "interior_occlusion_p5_p50_p95": [
+    0.22,
+    0.486,
+    0.698
+   ],
+   "inside_poking_through": {
+    "samples": 387744,
+    "outside_pct": 0.4885,
+    "over_0.2_mm_pct": 0.4018,
+    "worst_mm": 1.383,
+    "worst_places_m": [
+     [
+      -0.2,
+      -0.1,
+      1.1
+     ],
+     [
+      -0.2,
+      -0.1,
+      1.2
+     ],
+     [
+      -0.2,
+      -0.0,
+      1.1
+     ],
+     [
+      -0.2,
+      -0.0,
+      1.2
+     ],
+     [
+      -0.2,
+      0.1,
+      1.1
+     ],
+     [
+      -0.2,
+      0.1,
+      1.2
+     ],
+     [
+      0.2,
+      -0.0,
+      1.1
+     ],
+     [
+      0.2,
+      -0.0,
+      1.2
+     ]
+    ]
+   },
+   "back_panel_dark_ink_pct": 0.0,
+   "rendered_clipped_white_pct": 0,
+   "rendered_back_dark_px_pct": 0.0091
+  },
+  "overfit_tee_standalone_mode1_ref.glb": {
+   "source": "Track C mode1, static XPBD settled mesh",
+   "sha256": "d7219bfba8240b993783a9664aa89941332ae234be0120dc07024f601be3d817",
+   "bytes": 3852956,
+   "size_mb": 3.853,
+   "size_mib": 3.674,
+   "draco_in_extensionsRequired": true,
+   "draco_primitives": "4/4",
+   "extensions_used": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_sheen",
+    "KHR_materials_specular"
+   ],
+   "triangles": 39584,
+   "primitives": {
+    "tee_jersey": {
+     "triangles": 20688,
+     "vertices": 10984
+    },
+    "tee_rib": {
+     "triangles": 432,
+     "vertices": 365
+    },
+    "tee_jersey_inside": {
+     "triangles": 18176,
+     "vertices": 9472
+    },
+    "tee_rib_inside": {
+     "triangles": 288,
+     "vertices": 219
+    }
+   },
+   "nan_or_inf_values": 0,
+   "bbox_min_m": [
+    -0.344921,
+    -0.323535,
+    -0.171749
+   ],
+   "bbox_max_m": [
+    0.344921,
+    0.323527,
+    0.171751
+   ],
+   "bbox_center_m": [
+    0.0,
+    -4e-06,
+    1e-06
+   ],
+   "bbox_size_m": [
+    0.6898,
+    0.6471,
+    0.3435
+   ],
+   "node_transforms": [],
+   "open_edges": 0,
+   "edges_with_more_than_two_faces": 0,
+   "edges_with_inconsistent_winding": 0,
+   "images": [
+    {
+     "name": "tee_base_color",
+     "size": [
+      2048,
+      2048
+     ],
+     "mime": "image/png",
+     "bytes": 2296174
+    },
+    {
+     "name": "tee_orm",
+     "size": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg",
+     "bytes": 389919
+    },
+    {
+     "name": "tee_jersey_normal",
+     "size": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg",
+     "bytes": 828275
+    },
+    {
+     "name": "tee_rib_normal",
+     "size": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg",
+     "bytes": 71373
+    },
+    {
+     "name": "tee_sheen",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 29224
+    },
+    {
+     "name": "tee_inside_orm",
+     "size": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg",
+     "bytes": 69670
+    }
+   ],
+   "all_images_embedded": true,
+   "double_sided_all": true,
+   "sheen_color_factor": {
+    "tee_jersey": [
+     0.28,
+     0.28,
+     0.28
+    ],
+    "tee_rib": [
+     0.28,
+     0.28,
+     0.28
+    ],
+    "tee_jersey_inside": [
+     0.12,
+     0.12,
+     0.12
+    ],
+    "tee_rib_inside": [
+     0.12,
+     0.12,
+     0.12
+    ]
+   },
+   "albedo_white_srgb_max": 0.8588,
+   "exterior_cotton_L": 85.68,
+   "interior_cotton_L": 74.54,
+   "interior_darker_pct": 13.0,
+   "interior_occlusion_p5_p50_p95": [
+    0.22,
+    0.486,
+    0.691
+   ],
+   "inside_poking_through": {
+    "samples": 387744,
+    "outside_pct": 0.529,
+    "over_0.2_mm_pct": 0.431,
+    "worst_mm": 1.39,
+    "worst_places_m": [
+     [
+      -0.2,
+      -0.0,
+      1.1
+     ],
+     [
+      -0.2,
+      -0.0,
+      1.2
+     ],
+     [
+      -0.2,
+      0.1,
+      1.1
+     ],
+     [
+      -0.2,
+      0.1,
+      1.2
+     ],
+     [
+      0.2,
+      0.0,
+      1.1
+     ],
+     [
+      0.2,
+      -0.0,
+      1.2
+     ],
+     [
+      0.2,
+      0.1,
+      1.1
+     ],
+     [
+      0.2,
+      0.1,
+      1.2
+     ]
+    ]
+   },
+   "back_panel_dark_ink_pct": 0.0,
+   "rendered_clipped_white_pct": 0,
+   "rendered_back_dark_px_pct": 0,
+   "mode1_back_dark_ink_bleed_pct": 0.0
+  }
+ },
+ "default_model": "./overfit_tee_standalone.glb",
+ "page": {
+  "browser": "Chrome/159.0.8154.113",
+  "webgl2": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+  "viewport_css_px": 900,
+  "device_scale_factor": 2,
+  "page_to_model_visible_ms_3_runs": [
+   217.3,
+   154,
+   152
+  ],
+  "page_to_model_visible_ms_median": 154,
+  "switch_to_mode1_ms": 84.3,
+  "load_note": "local server on this Mac, cache disabled",
+  "js_or_webgl_errors": [],
+  "console_messages": [],
+  "http_errors": [],
+  "failed_requests": [],
+  "external_requests": [],
+  "requests": [
+   "./index.html",
+   "./overfit_tee_standalone.glb",
+   "./overfit_tee_standalone_mode1_ref.glb",
+   "./vendor/draco/draco_decoder.wasm",
+   "./vendor/draco/draco_wasm_wrapper.js",
+   "./vendor/model-viewer.min.js"
+  ],
+  "controls": {
+   "auto_rotate_turns": true,
+   "auto_rotate_stops": true,
+   "reset_orbit_deg": [
+    0,
+    84.0
+   ],
+   "reset_turntable_rad": 0
+  },
+  "model_viewer_bounding_box_mode1": {
+   "size_m": [
+    0.6898419857025146,
+    0.647062361240387,
+    0.34349989891052246
+   ],
+   "center_m": [
+    0,
+    -3.814697265625e-06,
+    9.5367431640625e-07
+   ]
+  }
+ },
+ "views": {
+  "mode2_front": {
+   "camera_orbit": "0deg 84deg auto",
+   "src": "./overfit_tee_standalone.glb",
+   "garment_px": 1293562,
+   "clipped_white_pct": 0,
+   "dark_px_pct": 1.8512,
+   "luma_p5_p50_p95": [
+    180,
+    210,
+    219
+   ]
+  },
+  "mode2_left45": {
+   "camera_orbit": "-45deg 84deg auto",
+   "src": "./overfit_tee_standalone.glb",
+   "garment_px": 1186269,
+   "clipped_white_pct": 0,
+   "dark_px_pct": 1.2234,
+   "luma_p5_p50_p95": [
+    170,
+    214,
+    220
+   ]
+  },
+  "mode2_back": {
+   "camera_orbit": "180deg 84deg auto",
+   "src": "./overfit_tee_standalone.glb",
+   "garment_px": 1529342,
+   "clipped_white_pct": 0,
+   "dark_px_pct": 0.0091,
+   "luma_p5_p50_p95": [
+    202,
+    213,
+    222
+   ]
+  },
+  "mode2_lettering": {
+   "camera_orbit": "0deg 90deg auto",
+   "src": "./overfit_tee_standalone.glb",
+   "garment_px": 2184765,
+   "clipped_white_pct": 0,
+   "dark_px_pct": 1.8587,
+   "luma_p5_p50_p95": [
+    182,
+    209,
+    219
+   ]
+  },
+  "mode2_interior_collar": {
+   "camera_orbit": "0deg 35deg auto",
+   "src": "./overfit_tee_standalone.glb",
+   "garment_px": 1313613,
+   "clipped_white_pct": 0,
+   "dark_px_pct": 1.6104,
+   "luma_p5_p50_p95": [
+    140,
+    215,
+    220
+   ]
+  },
+  "mode2_interior_hem": {
+   "camera_orbit": "28deg 138deg auto",
+   "src": "./overfit_tee_standalone.glb",
+   "garment_px": 1088232,
+   "clipped_white_pct": 0,
+   "dark_px_pct": 0.8534,
+   "luma_p5_p50_p95": [
+    127,
+    187,
+    215
+   ]
+  },
+  "mode1_front": {
+   "camera_orbit": "0deg 84deg auto",
+   "src": "./overfit_tee_standalone_mode1_ref.glb",
+   "garment_px": 1353486,
+   "clipped_white_pct": 0,
+   "dark_px_pct": 1.7918,
+   "luma_p5_p50_p95": [
+    167,
+    210,
+    219
+   ]
+  },
+  "mode1_back": {
+   "camera_orbit": "180deg 84deg auto",
+   "src": "./overfit_tee_standalone_mode1_ref.glb",
+   "garment_px": 1594431,
+   "clipped_white_pct": 0,
+   "dark_px_pct": 0,
+   "luma_p5_p50_p95": [
+    201,
+    212,
+    222
+   ]
+  }
+ }
+}
