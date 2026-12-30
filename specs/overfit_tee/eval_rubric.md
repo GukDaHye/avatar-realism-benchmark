@@ -66,13 +66,13 @@ Regardless of passing ALL quantitative Pre-Gate numbers, ANY ONE of the followin
   - Frames 16–23: Upper torso left/right rotation
 - Captures multi-frame comparison strips + real Headless Chromium WebGL2 R3F playback metrics (`ms/frame`, GLB MB, `int16` cache MB, H200 VRAM & Warm s, dynamic clipping `< 0.05%`).
 
-### Phase 3 — Standalone Web Packaging & Concurrent-Safe H200 Cleanup
+### Phase 3 — Standalone Web Packaging, Local Sync & VRAM Release (Remote Auto-Cleanup DISABLED)
 - `deliverables/overfit_tee_web_share/`:
   - `overfit_tee_standalone.glb` (overall winner, avatar removed, centered `(0,0,0)`, interior thickness/`doubleSided`, embedded 2K PBR, Draco `2–4 MB`).
   - `overfit_tee_standalone_mode1_ref.glb` (best Mode 1 standalone reference).
   - `index.html` (`<model-viewer>` ACES tone mapping, `exposure="0.95"`, neutral background) verified via real Headless Chromium screenshot (front, 45°, back, collar/hem interior check).
-- Local Integrity Gate (`> 0 bytes` on all reports, sheets, GLBs, caches) MUST pass BEFORE deleting `/home/higgs/garment-tee-bench` and `/tmp/gpu_tee.lock`.
-- Concurrent safety: `/home/higgs/hair-bench*` MUST NOT be touched; `hair-bench-temp` key removed ONLY if `/home/higgs/hair-bench*` no longer exists.
+- Local Integrity Gate (`> 0 bytes` on all reports, sheets, GLBs, caches) verified after `rsync`.
+- **Remote Auto-Cleanup DISABLED (User Override):** Stop ONLY any lingering GPU processes belonging to `/home/higgs/garment-tee-bench` (verify 0 own GPU processes in `reports/overfit_tee/cleanup_verification.txt`). **DO NOT delete `/home/higgs/garment-tee-bench`, `.env`, or `~/.ssh/authorized_keys`.**
 
 ## Failure Recovery Policy
 - Max 3 attempts per Gate.

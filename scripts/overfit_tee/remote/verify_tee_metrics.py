@@ -121,7 +121,7 @@ def web_info(path):
 
 
 # --- hygiene ----------------------------------------------------------------------------------------------------------
-FOREIGN = ("hair-bench*", "gpu_hair*", "hair_bench*")  # the other live project: never ours, never judged
+FOREIGN = ("hair-bench*", "gpu_hair*", "hair_bench*", "turntable-vton-bench*", "gpu_turntable*", "gpu_vton*", "turntable_vton*")  # concurrent live projects: never ours, never judged
 
 
 def isolation(home="/home/higgs", own="garment-tee-bench", baseline=f"{tc.GB}/outputs/preflight_baseline.json", tmp_roots=("/tmp", "/var/tmp"),

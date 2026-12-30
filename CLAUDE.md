@@ -26,11 +26,11 @@
 6. **Pure Commercial License Stack (ZERO NC / GPL):**
    - **STRICTLY BANNED:** `nvdiffrast` (NVIDIA NC), `cuBVH` (NVIDIA NC), `briaai/RMBG-2.0` (CC BY-NC-4.0), `CGAL` (GPL-3.0), `sentfromspacevr/robust-weight-transfer` (GPL-3.0), paid external APIs, Korea-excluded licenses.
    - **REQUIRED REPLACEMENTS:** Skin weight transfer = `rin-23/RobustSkinWeightsTransferCode` (**MIT**) + `libigl` (MPL-2.0); Cloth physics = `NVIDIA Warp` (`warp-lang`, **Apache-2.0**); Track A `TRELLIS.2-4B` (**MIT**) `1024³` with NC 3-pack (`nvdiffrast`, `cuBVH`, `RMBG-2.0`) completely removed/stubbed via pure-PyTorch `uv_bake.py`.
-7. **H200 Concurrent-Execution Safety Override (`hair-bench*` Coexistence):**
+7. **H200 Concurrent-Execution Safety Override (Remote Auto-Cleanup DISABLED):**
    - Remote root: **`/home/higgs/garment-tee-bench`** ONLY. Lock: **`/tmp/gpu_tee.lock`** ONLY.
    - Zero `sudo`/`apt`, zero `~/.bashrc`/`~/.profile`/`~/.config` edits, `TORCH_CUDA_ARCH_LIST="9.0"`, `-o BatchMode=yes` on every SSH/rsync.
-   - Another active project (`/home/higgs/hair-bench*`) shares `172.30.1.212` and SSH key `hair-bench-temp`. NEVER touch `/home/higgs/hair-bench*`.
-   - Phase 3 cleanup kills ONLY `/home/higgs/garment-tee-bench` processes, deletes ONLY `/home/higgs/garment-tee-bench` and `/tmp/gpu_tee.lock`, verifies **0 GPU processes belonging to `/home/higgs/garment-tee-bench`**, and removes `hair-bench-temp` from `~/.ssh/authorized_keys` **ONLY IF `/home/higgs/hair-bench*` no longer exists** (otherwise leave intact and record in `reports/overfit_tee/cleanup_verification.txt`).
+   - Other active GPU projects (`/home/higgs/hair-bench*`, etc.) share `172.30.1.212` and SSH keys. NEVER touch `/home/higgs/hair-bench*`.
+   - **REMOTE AUTO-CLEANUP DISABLED (USER OVERRIDE):** At the end of Phase 3, **DO NOT delete `/home/higgs/garment-tee-bench`, DO NOT delete `.env`, and DO NOT edit or remove any key in `~/.ssh/authorized_keys`!** ONLY sync final reports/deliverables locally via `rsync`, stop any remaining processes belonging strictly to `/home/higgs/garment-tee-bench` (returning VRAM), verify **0 GPU processes belonging to `/home/higgs/garment-tee-bench`**, and record the verification in `reports/overfit_tee/cleanup_verification.txt`.
 
 ---
 
