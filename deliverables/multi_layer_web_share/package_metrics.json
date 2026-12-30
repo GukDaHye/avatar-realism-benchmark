@@ -1,0 +1,889 @@
+{
+ "files": {
+  "top.glb": {
+   "size_bytes": 1795836,
+   "size_mb": 1.796,
+   "draco_compressed": true,
+   "triangles": 26960,
+   "triangles_by_mesh": {
+    "ml_top": 26960
+   },
+   "vertices": 14709,
+   "nan_or_inf_values": 0,
+   "bbox_center_m": [
+    -0.0015239999629557133,
+    1.1225789785385132,
+    0.02135699987411499
+   ],
+   "bbox_size_m": [
+    0.7200999855995178,
+    0.6152999997138977,
+    0.2858000099658966
+   ],
+   "double_sided": true,
+   "materials": 2,
+   "images_px": {
+    "ml_top_base": [
+     2048,
+     2048
+    ],
+    "ml_top_orm": [
+     2048,
+     2048
+    ],
+    "ml_top_normal_cloth": [
+     1024,
+     1024
+    ],
+    "ml_top_normal_rib": [
+     512,
+     512
+    ],
+    "ml_top_sheen": [
+     1024,
+     1024
+    ]
+   },
+   "all_images_embedded": true,
+   "base_color_srgb_max": {
+    "ml_top_base": 0.8667
+   },
+   "animations": 1,
+   "extensions_used": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_sheen",
+    "KHR_materials_specular"
+   ],
+   "nodes": [
+    "ml_top",
+    "hips",
+    "spine_1",
+    "spine_2",
+    "spine_3",
+    "neck",
+    "right_shoulder",
+    "right_arm"
+   ],
+   "mask_probes_matched": 12,
+   "hidden_triangles_by": {
+    "bottom": 3457,
+    "jacket": 1112
+   },
+   "sha256": "28bb040270133078085c412570f0b9709af6fd7d8bd9c81c5048caec36757570",
+   "byte_copy_of": "outputs/multi_layer/phase3/glb/arch_a_top.glb"
+  },
+  "top_untucked.glb": {
+   "size_bytes": 1784544,
+   "size_mb": 1.785,
+   "draco_compressed": true,
+   "triangles": 26960,
+   "triangles_by_mesh": {
+    "ml_top": 26960
+   },
+   "vertices": 14709,
+   "nan_or_inf_values": 0,
+   "bbox_center_m": [
+    -0.008093999698758125,
+    1.0994000434875488,
+    0.03707699850201607
+   ],
+   "bbox_size_m": [
+    0.694100022315979,
+    0.6424999833106995,
+    0.3343000113964081
+   ],
+   "double_sided": true,
+   "materials": 2,
+   "images_px": {
+    "ml_top_base": [
+     2048,
+     2048
+    ],
+    "ml_top_orm": [
+     2048,
+     2048
+    ],
+    "ml_top_normal_cloth": [
+     1024,
+     1024
+    ],
+    "ml_top_normal_rib": [
+     512,
+     512
+    ],
+    "ml_top_sheen": [
+     1024,
+     1024
+    ]
+   },
+   "all_images_embedded": true,
+   "base_color_srgb_max": {
+    "ml_top_base": 0.8667
+   },
+   "animations": 1,
+   "extensions_used": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_sheen",
+    "KHR_materials_specular"
+   ],
+   "nodes": [
+    "ml_top",
+    "hips",
+    "spine_1",
+    "spine_2",
+    "spine_3",
+    "neck",
+    "right_shoulder",
+    "right_arm"
+   ],
+   "mask_probes_matched": 12,
+   "hidden_triangles_by": {
+    "jacket": 780
+   },
+   "sha256": "661f8553e35f66c94f5c3e666c7ff251cb0d2b548a68eca795cdcfa5374e7d37",
+   "byte_copy_of": "outputs/multi_layer/phase3/glb/arch_a_top_untucked.glb"
+  },
+  "bottom.glb": {
+   "size_bytes": 3632128,
+   "size_mb": 3.632,
+   "draco_compressed": true,
+   "triangles": 21380,
+   "triangles_by_mesh": {
+    "ml_bottom": 21380
+   },
+   "vertices": 11879,
+   "nan_or_inf_values": 0,
+   "bbox_center_m": [
+    -0.00029600001289509237,
+    0.5502189993858337,
+    0.010618000291287899
+   ],
+   "bbox_size_m": [
+    0.40299999713897705,
+    0.9891999959945679,
+    0.2669999897480011
+   ],
+   "double_sided": true,
+   "materials": 1,
+   "images_px": {
+    "ml_bottom_base": [
+     3072,
+     3072
+    ],
+    "ml_bottom_orm": [
+     2048,
+     2048
+    ],
+    "ml_bottom_normal_cloth": [
+     1024,
+     1024
+    ]
+   },
+   "all_images_embedded": true,
+   "base_color_srgb_max": {
+    "ml_bottom_base": 0.6275
+   },
+   "animations": 1,
+   "extensions_used": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_sheen",
+    "KHR_materials_specular"
+   ],
+   "nodes": [
+    "ml_bottom",
+    "hips",
+    "spine_1",
+    "spine_2",
+    "spine_3",
+    "right_shoulder",
+    "right_arm",
+    "left_shoulder"
+   ],
+   "mask_probes_matched": 12,
+   "hidden_triangles_by": {
+    "jacket": 373,
+    "top_untucked": 516
+   },
+   "sha256": "4437c130beb0c607cf0181cd934f3a4e7c0cf60a029ac4586fd62b528377d3fd",
+   "byte_copy_of": "outputs/multi_layer/phase3/glb/arch_a_bottom.glb"
+  },
+  "jacket.glb": {
+   "size_bytes": 3010748,
+   "size_mb": 3.011,
+   "draco_compressed": true,
+   "triangles": 27642,
+   "triangles_by_mesh": {
+    "ml_jacket": 27642
+   },
+   "vertices": 15967,
+   "nan_or_inf_values": 0,
+   "bbox_center_m": [
+    -0.0002690000110305846,
+    1.067633032798767,
+    0.019974999129772186
+   ],
+   "bbox_size_m": [
+    0.9659000039100647,
+    0.730400025844574,
+    0.33000001311302185
+   ],
+   "double_sided": true,
+   "materials": 3,
+   "images_px": {
+    "ml_jacket_base": [
+     2048,
+     2048
+    ],
+    "ml_jacket_orm": [
+     2048,
+     2048
+    ],
+    "ml_jacket_normal_cloth": [
+     1024,
+     1024
+    ],
+    "ml_jacket_normal_lining": [
+     8,
+     8
+    ],
+    "ml_jacket_normal_horn": [
+     8,
+     8
+    ]
+   },
+   "all_images_embedded": true,
+   "base_color_srgb_max": {
+    "ml_jacket_base": 0.7843
+   },
+   "animations": 1,
+   "extensions_used": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_sheen",
+    "KHR_materials_specular"
+   ],
+   "nodes": [
+    "ml_jacket",
+    "hips",
+    "spine_1",
+    "spine_2",
+    "spine_3",
+    "neck",
+    "right_shoulder",
+    "right_arm"
+   ],
+   "mask_probes_matched": 12,
+   "hidden_triangles_by": {},
+   "sha256": "c087e14325579bfc15b5bb505aedd0ee233f1cd5de9aad5a76d5107e43ab8e33",
+   "byte_copy_of": "outputs/multi_layer/phase3/glb/arch_a_jacket.glb"
+  },
+  "body.glb": {
+   "size_bytes": 2397040,
+   "size_mb": 2.397,
+   "draco_compressed": true,
+   "triangles": 74000,
+   "triangles_by_mesh": {
+    "gnm_mannequin": 74000
+   },
+   "vertices": 39288,
+   "nan_or_inf_values": 0,
+   "bbox_center_m": [
+    3.999999989900971e-06,
+    0.8231440186500549,
+    0.02151400037109852
+   ],
+   "bbox_size_m": [
+    1.107800006866455,
+    1.646299958229065,
+    0.2522999942302704
+   ],
+   "double_sided": true,
+   "materials": 9,
+   "images_px": {
+    "macro_normal": [
+     2048,
+     2048
+    ],
+    "composite_albedo": [
+     2048,
+     2048
+    ],
+    "roughness_map": [
+     2048,
+     2048
+    ],
+    "eye_sclera_albedo": [
+     2048,
+     2048
+    ],
+    "eye_iris_albedo": [
+     2048,
+     2048
+    ],
+    "body_normal": [
+     2048,
+     2048
+    ],
+    "body_albedo": [
+     2048,
+     2048
+    ],
+    "body_roughness": [
+     2048,
+     2048
+    ]
+   },
+   "all_images_embedded": true,
+   "base_color_srgb_max": {},
+   "animations": 1,
+   "extensions_used": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_specular"
+   ],
+   "nodes": [
+    "gnm_mannequin",
+    "hips",
+    "spine_1",
+    "spine_2",
+    "spine_3",
+    "neck",
+    "head",
+    "left_eye"
+   ],
+   "sha256": "09fed53ca5c4b2d0c4edb66705d1e8c4c1cd1b4edf9b1be6a15965f2b1ab2a0c",
+   "byte_copy_of": "outputs/multi_layer/phase3/glb/body.glb"
+  },
+  "outfit_3layer_combined.glb": {
+   "size_bytes": 7473316,
+   "size_mb": 7.473,
+   "draco_compressed": true,
+   "triangles": 70896,
+   "triangles_by_mesh": {
+    "ml_top": 23293,
+    "ml_bottom": 19961,
+    "ml_jacket": 27642
+   },
+   "vertices": 39911,
+   "nan_or_inf_values": 0,
+   "bbox_center_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "bbox_size_m": [
+    0.9659000039100647,
+    1.3779000043869019,
+    0.32910001277923584
+   ],
+   "double_sided": true,
+   "materials": 6,
+   "images_px": {
+    "ml_top_base": [
+     2048,
+     2048
+    ],
+    "ml_top_orm": [
+     2048,
+     2048
+    ],
+    "ml_top_normal_cloth": [
+     1024,
+     1024
+    ],
+    "ml_top_normal_rib": [
+     512,
+     512
+    ],
+    "ml_top_sheen": [
+     1024,
+     1024
+    ],
+    "ml_bottom_base": [
+     2048,
+     2048
+    ],
+    "ml_bottom_orm": [
+     2048,
+     2048
+    ],
+    "ml_bottom_normal_cloth": [
+     1024,
+     1024
+    ],
+    "ml_jacket_base": [
+     2048,
+     2048
+    ],
+    "ml_jacket_orm": [
+     2048,
+     2048
+    ],
+    "ml_jacket_normal_cloth": [
+     1024,
+     1024
+    ],
+    "ml_jacket_normal_lining": [
+     8,
+     8
+    ],
+    "ml_jacket_normal_horn": [
+     8,
+     8
+    ]
+   },
+   "all_images_embedded": true,
+   "base_color_srgb_max": {
+    "ml_top_base": 0.8667,
+    "ml_bottom_base": 0.6314,
+    "ml_jacket_base": 0.7843
+   },
+   "animations": 0,
+   "extensions_used": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_sheen",
+    "KHR_materials_specular"
+   ],
+   "nodes": [
+    "outfit_3layer_combined",
+    "ml_top",
+    "ml_bottom",
+    "ml_jacket"
+   ],
+   "assembly": {
+    "textures": {
+     "ml_top_base": {
+      "source_px": 2048,
+      "px": 2048,
+      "bytes": 447625
+     },
+     "ml_top_orm": {
+      "source_px": 2048,
+      "px": 2048,
+      "bytes": 618136
+     },
+     "ml_top_normal_cloth": {
+      "source_px": 1024,
+      "px": 1024,
+      "bytes": 445644
+     },
+     "ml_top_normal_rib": {
+      "source_px": 512,
+      "px": 512,
+      "bytes": 71373
+     },
+     "ml_top_sheen": {
+      "source_px": 1024,
+      "px": 1024,
+      "bytes": 28579
+     },
+     "ml_bottom_base": {
+      "source_px": 3072,
+      "px": 2048,
+      "bytes": 1836749
+     },
+     "ml_bottom_orm": {
+      "source_px": 2048,
+      "px": 2048,
+      "bytes": 562986
+     },
+     "ml_bottom_normal_cloth": {
+      "source_px": 1024,
+      "px": 1024,
+      "bytes": 371961
+     },
+     "ml_jacket_base": {
+      "source_px": 2048,
+      "px": 2048,
+      "bytes": 1656231
+     },
+     "ml_jacket_orm": {
+      "source_px": 2048,
+      "px": 2048,
+      "bytes": 508045
+     },
+     "ml_jacket_normal_cloth": {
+      "source_px": 1024,
+      "px": 1024,
+      "bytes": 628769
+     },
+     "ml_jacket_normal_lining": {
+      "source_px": 8,
+      "px": 8,
+      "bytes": 77
+     },
+     "ml_jacket_normal_horn": {
+      "source_px": 8,
+      "px": 8,
+      "bytes": 77
+     }
+    },
+    "top": {
+     "source_triangles": 26960,
+     "left_out": 3667,
+     "triangles": 23293,
+     "covered_in_gate3": 10211
+    },
+    "bottom": {
+     "source_triangles": 21380,
+     "left_out": 1419,
+     "triangles": 19961,
+     "covered_in_gate3": 1495
+    },
+    "jacket": {
+     "source_triangles": 27642,
+     "left_out": 0,
+     "triangles": 27642,
+     "covered_in_gate3": 0
+    },
+    "shift_m": [
+     0.0002695620059967041,
+     -0.7438881993293762,
+     -0.02043512463569641
+    ],
+    "size_m": [
+     0.9658817052841187,
+     1.3779171705245972,
+     0.3290547728538513
+    ],
+    "rays_per_triangle": 19528,
+    "unseen_from_elevation_deg": [
+     -50,
+     60
+    ],
+    "keep_margin_m": 0.012,
+    "outside_check": {
+     "page_orbit": {
+      "elevation_deg": [
+       -30,
+       45
+      ],
+      "distance_m": [
+       1.0,
+       4.0
+      ],
+      "cameras": 600,
+      "rays_on_cloth": 11457955,
+      "hits_on_left_out_triangles": 0
+     },
+     "any_direction": {
+      "elevation_deg": [
+       -90,
+       90
+      ],
+      "distance_m": [
+       1.0,
+       4.0
+      ],
+      "cameras": 600,
+      "rays_on_cloth": 11411521,
+      "hits_on_left_out_triangles": 64175
+     }
+    }
+   },
+   "bbox_center_offset_mm": 0.0,
+   "sha256": "d32094383574a88cc72d3286da14ed61cde077fa6dea15d9001238eeb1f3972f"
+  }
+ },
+ "package_mb": {
+  "all_page_files": 22.15,
+  "first_view_download": 12.356
+ },
+ "browser": {
+  "webgl_version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "is_webgl2": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+  "three_revision": "188",
+  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "software_renderer": false,
+  "viewport_px": [
+   1000,
+   1300
+  ],
+  "fresh_browsers": 3,
+  "chrome_flags": "--headless=new --use-angle=metal --host-resolver-rules='MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'"
+ },
+ "timing": {
+  "note": "local server, no cache; toggles and swaps are real button clicks while the clip plays, from the click handler until the GPU has finished the new picture; load times include download from 127.0.0.1, Draco and image decode",
+  "first_picture_ms": {
+   "median": 490.7,
+   "max": 533.4,
+   "n": 3
+  },
+  "jacket_off_ms": {
+   "median": 4.5,
+   "max": 11.8,
+   "n": 23
+  },
+  "jacket_on_ms": {
+   "median": 4.9,
+   "max": 10.6,
+   "n": 23
+  },
+  "swap_first_load_ms": {
+   "median": 85.2,
+   "max": 90.9,
+   "n": 3
+  },
+  "swap_loaded_ms": {
+   "median": 5.2,
+   "max": 12.1,
+   "n": 29
+  },
+  "combined_load_ms": {
+   "median": 66.7,
+   "max": 69.6,
+   "n": 3
+  },
+  "displayed_frame_interval_ms": {
+   "median": 16.7,
+   "p95": 16.8,
+   "n": 270
+  }
+ },
+ "offline": {
+  "external_requests": 0,
+  "external_urls": [],
+  "requests_per_run": [
+   54,
+   54,
+   54
+  ],
+  "local_files_requested": [
+   "/",
+   "/body.glb",
+   "/bottom.glb",
+   "/jacket.glb",
+   "/occlusion_masks.json",
+   "/outfit_3layer_combined.glb",
+   "/top.glb",
+   "/top_untucked.glb",
+   "/vendor/draco/draco_decoder.wasm",
+   "/vendor/draco/draco_wasm_wrapper.js",
+   "/vendor/share_viewer.js"
+  ],
+  "http_errors": [],
+  "failed_requests": [],
+  "control_outside_host_blocked": true,
+  "control_request_seen_by_recorder": true
+ },
+ "console": {
+  "errors": 0,
+  "warnings": 3,
+  "messages": [
+   "warning: THREE.Clock: This module has been deprecated. Please use THREE.Timer instead."
+  ],
+  "error_box_shown": false
+ },
+ "interaction": {
+  "states": {
+   "start": {
+    "view": "outfit",
+    "playing": true,
+    "jacket": true,
+    "style": "top",
+    "t": 0.05570000004768372,
+    "drawn": [
+     {
+      "name": "top",
+      "drawn": 22391,
+      "of": 26960
+     },
+     {
+      "name": "bottom",
+      "drawn": 21007,
+      "of": 21380
+     },
+     {
+      "name": "jacket",
+      "drawn": 27642,
+      "of": 27642
+     }
+    ],
+    "body_visible": true
+   },
+   "jacket_off": {
+    "view": "outfit",
+    "playing": true,
+    "jacket": false,
+    "style": "top",
+    "t": 1.591100000023842,
+    "drawn": [
+     {
+      "name": "top",
+      "drawn": 23503,
+      "of": 26960
+     },
+     {
+      "name": "bottom",
+      "drawn": 21380,
+      "of": 21380
+     },
+     {
+      "name": "jacket",
+      "drawn": 0,
+      "of": 27642
+     }
+    ],
+    "body_visible": true
+   },
+   "jacket_on_again": {
+    "view": "outfit",
+    "playing": true,
+    "jacket": true,
+    "style": "top",
+    "t": 1.669399999976158,
+    "drawn": [
+     {
+      "name": "top",
+      "drawn": 22391,
+      "of": 26960
+     },
+     {
+      "name": "bottom",
+      "drawn": 21007,
+      "of": 21380
+     },
+     {
+      "name": "jacket",
+      "drawn": 27642,
+      "of": 27642
+     }
+    ],
+    "body_visible": true
+   },
+   "untucked": {
+    "view": "outfit",
+    "playing": true,
+    "jacket": true,
+    "style": "top_untucked",
+    "t": 1.777399999976158,
+    "drawn": [
+     {
+      "name": "top_untucked",
+      "drawn": 26180,
+      "of": 26960
+     },
+     {
+      "name": "bottom",
+      "drawn": 20845,
+      "of": 21380
+     },
+     {
+      "name": "jacket",
+      "drawn": 27642,
+      "of": 27642
+     }
+    ],
+    "body_visible": true
+   },
+   "untucked_jacket_off": {
+    "view": "outfit",
+    "playing": true,
+    "jacket": false,
+    "style": "top_untucked",
+    "t": 1.777399999976158,
+    "drawn": [
+     {
+      "name": "top_untucked",
+      "drawn": 26960,
+      "of": 26960
+     },
+     {
+      "name": "bottom",
+      "drawn": 20864,
+      "of": 21380
+     },
+     {
+      "name": "jacket",
+      "drawn": 0,
+      "of": 27642
+     }
+    ],
+    "body_visible": true
+   },
+   "paused": {
+    "view": "outfit",
+    "playing": false,
+    "jacket": true,
+    "style": "top",
+    "t": 1.844399999976158,
+    "drawn": [
+     {
+      "name": "top",
+      "drawn": 22391,
+      "of": 26960
+     },
+     {
+      "name": "bottom",
+      "drawn": 21007,
+      "of": 21380
+     },
+     {
+      "name": "jacket",
+      "drawn": 27642,
+      "of": 27642
+     }
+    ],
+    "body_visible": true
+   },
+   "combined": {
+    "view": "combined",
+    "playing": false,
+    "jacket": true,
+    "style": "top",
+    "t": 0,
+    "drawn": [
+     {
+      "name": "top",
+      "drawn": 23293,
+      "of": 23293
+     },
+     {
+      "name": "bottom",
+      "drawn": 19961,
+      "of": 19961
+     },
+     {
+      "name": "jacket",
+      "drawn": 27642,
+      "of": 27642
+     }
+    ],
+    "body_visible": false
+   },
+   "back_to_outfit": {
+    "view": "outfit",
+    "playing": false,
+    "jacket": true,
+    "style": "top",
+    "t": 0,
+    "drawn": [
+     {
+      "name": "top",
+      "drawn": 22391,
+      "of": 26960
+     },
+     {
+      "name": "bottom",
+      "drawn": 21007,
+      "of": 21380
+     },
+     {
+      "name": "jacket",
+      "drawn": 27642,
+      "of": 27642
+     }
+    ],
+    "body_visible": true
+   }
+  },
+  "states_equal_in_all_runs": true,
+  "spring_bones_moving": {
+   "top": 2,
+   "bottom": 2,
+   "jacket": 4
+  },
+  "pause_holds_the_clock": true,
+  "play_runs_the_clock": true,
+  "outfit_buttons_off_in_combined_view": true
+ }
+}

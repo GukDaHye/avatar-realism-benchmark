@@ -1,0 +1,15 @@
+Everything in this folder is used unmodified; share_viewer.js bundles these npm packages with our own page code:
+
+@react-three/fiber              9.8.2     MIT           licenses/LICENSE.react-three-fiber.txt
+its-fine                        2.1.1     MIT           licenses/LICENSE.its-fine.txt
+react                           19.3.1    MIT           licenses/LICENSE.react.txt
+react-dom                       19.3.1    MIT           licenses/LICENSE.react-dom.txt
+react-use-measure               2.1.7     MIT           licenses/LICENSE.react-use-measure.txt
+scheduler                       0.28.0    MIT           licenses/LICENSE.scheduler.txt
+suspend-react                   0.1.3     MIT           licenses/LICENSE.suspend-react.txt
+three                           0.188.0   MIT           licenses/LICENSE.three.txt
+use-sync-external-store         1.7.0     MIT           licenses/LICENSE.use-sync-external-store.txt
+zustand                         5.1.1     MIT           licenses/LICENSE.zustand.txt
+
+draco/draco_*                   Google Draco glTF decoder as shipped in three 0.188.0 (npm), Apache-2.0     draco/LICENSE.draco.txt
+../body.glb                     GNM mannequin (Google GNM Head and Body), Apache-2.0     draco/LICENSE.draco.txt holds the same licence text

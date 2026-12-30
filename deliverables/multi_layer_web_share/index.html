@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three-layer outfit, mix and match</title>
+<link rel="icon" href="data:,">
+<!-- Needs any local HTTP server, no internet:  python3 -m http.server 8000  in this folder, then http://localhost:8000 -->
+<style>
+  html, body, #root { margin: 0; height: 100%; overflow: hidden; background: #999; font: 500 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d1d1f; }
+  nav { position: fixed; top: 16px; left: 16px; display: flex; flex-wrap: wrap; gap: 8px; max-width: calc(100% - 32px); }
+  .pill { display: flex; align-items: center; padding: 3px; border-radius: 999px; background: #ffffffe6; box-shadow: 0 1px 4px #0002; }
+  .pill span { padding: 0 6px 0 12px; color: #55555a; }
+  button { border: 0; border-radius: 999px; padding: 9px 13px; font: inherit; color: inherit; background: transparent; cursor: pointer; }
+  button:hover:enabled { background: #0000000f; }
+  button[aria-pressed="true"], button[aria-pressed="true"]:hover:enabled { background: #1d1d1f; color: #fff; }
+  button:disabled { cursor: default; opacity: .45; }
+  button:focus-visible { outline: 2px solid #0a63d1; outline-offset: 2px; }
+  #busy, #message, #counts { position: fixed; left: 16px; bottom: 16px; margin: 0; padding: 10px 14px; border-radius: 12px; background: #ffffffe6; }
+  #busy { left: 50%; bottom: 50%; transform: translate(-50%, 50%); }
+  #message { right: 16px; z-index: 1; }
+  #counts caption { text-align: left; padding-bottom: 4px; color: #55555a; }
+  #counts th { text-align: left; font-weight: 500; padding: 2px 14px 2px 0; }
+  #counts td { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<p id="message" role="alert" hidden></p>
+<script>
+  if (location.protocol === 'file:') {
+    const n = document.getElementById('message');
+    n.textContent = 'Browsers do not load 3D files from a double-clicked page. Run "python3 -m http.server 8000" in this folder, then open http://localhost:8000';
+    n.hidden = false;
+  }
+</script>
+<script type="module" src="./vendor/share_viewer.js"></script>
+</body>
+</html>

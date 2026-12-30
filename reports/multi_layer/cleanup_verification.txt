@@ -1,0 +1,34 @@
+=== 1. TERMINATE OWN MULTI-LAYER-BENCH PROCESSES ===
+No lingering /home/higgs/multi-layer-bench processes found.
+REMAINING_OWN_PROCESSES=0
+=== 2. SCOPED DELETION (multi-layer-bench & gpu_multilayer.lock ONLY) ===
+Deleted directory: /home/higgs/multi-layer-bench
+Deleted lock: /tmp/gpu_multilayer.lock
+multi_layer_bench_deleted= True
+lock_deleted= True
+=== 3. GPU & VRAM VERIFICATION ===
+OWN_GPU_PROCESS_COUNT=0
+TOTAL_GPU_PROCESS_COUNT=0
+GPU_MEM: NVIDIA H200 NVL, 143771 MiB, 0 MiB, 143156 MiB
+=== 4. DISK RECOVERY ===
+BEFORE_DELETE:
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/mapper/ubuntu--vg-ubuntu--lv  2.0T  285G  1.6T  16% /
+AFTER_DELETE:
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/mapper/ubuntu--vg-ubuntu--lv  2.0T  274G  1.6T  15% /
+BASELINE_USED_KIB=286668132 NOW_USED_KIB=286442708 DELTA_MIB=-220.1
+=== 5. DOTFILES & EXTERNAL CACHE HYGIENE ===
+dotfile .bashrc: unchanged=True
+dotfile .profile: unchanged=True
+dotfile .bash_logout: unchanged=True
+ALL_DOTFILES_UNCHANGED=True
+external_path .cache/huggingface: exists=False
+external_path .cache/torch: exists=False
+external_path .cache/pip: exists=False
+external_path .cache/uv: exists=False
+external_path .cache/warp: exists=False
+external_path .config/blender: exists=False
+=== 6. PRESERVED SHARED SSH KEY & CONCURRENT PROJECTS (USER APPROVED SCOPE A2) ===
+authorized_keys_preserved= True count= 1 comments= ['hair-bench-temp']
+concurrent_projects_preserved= ['=4.49.0', 'garment-tee-bench', 'turntable-vton-bench']
