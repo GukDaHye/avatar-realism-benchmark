@@ -1,3 +1,37 @@
+# Active Benchmark — `multi-layer-benchmark` (3-Layer Sequential XPBD + Untucked/Tucked-in + R3F Mix-and-Match)
+
+> **Prior Archives (DO NOT OVERWRITE):**
+> - Part 1 (`avatar-realism-benchmark`): git tag `v1-avatar-realism-benchmark`, fixed GNM mannequin at `assets/avatar/gnm_mannequin.{glb,blend,params.json,params.npz}` (37,105 verts, 74,000 tris, 38.0° A-Pose, Apache-2.0).
+> - Part 2 (`garment-conversion-benchmark`): `reports/final_garment_comparison.md`, `specs/garment_contract.json`.
+> - Part 3 (`overfit-tee-benchmark`): `reports/overfit_tee/`, `specs/overfit_tee/`, `deliverables/overfit_tee_web_share/`.
+> - **All new outputs for Part 4 MUST be strictly isolated under:** `specs/multi_layer/`, `reports/multi_layer/`, `deliverables/multi_layer_web_share/`, `outputs/multi_layer/`, `scripts/multi_layer/`, `tests/multi_layer/`, and remote `/home/higgs/multi-layer-bench` (lock `/tmp/gpu_multilayer.lock`).
+
+## 0A. Multi-Layer Technical, Visual & Cleanup Rules (FIXED)
+1. **Inherited 44+ Guardrails:**
+   - Blender skin/garment Cycles inspection MUST evaluate `.blend` shaders (`ACES 2.0 +0.75 EV`, 5600K soft-key neutral studio HDRI, FOV 40°); `.glb` files are dedicated to WebGL2 R3F geometry/garment verification (always apply `draco-glb` + `weight × tint` sheen fix + PNG/q97 base color `sRGB <= 0.88` on white cotton!).
+2. **Sequential XPBD Layer Draping (`L0 → L1 → L2 → L3`, MANDATORY):**
+   - NEVER collide 3 cloth layers simultaneously in one tangled pass. Always settle sequentially with `NVIDIA Warp` (`warp-lang`, Apache-2.0, 64×24 substeps):
+     - **Untucked 2-Layer (Case 2A):** `L0 GNM Body` → `L1 Bottom (settled & frozen as collider)` → `L2 Top (overfit drape over Body+Bottom)`.
+     - **Tucked-in 2-Layer (Case 2B):** `L0 GNM Body` → `L1 Top (lower torso tucked inside waist envelope)` → `L2 Bottom (waistband clamped over tucked tee)` + natural waist blousing above waistband + **hidden inner-hem vertex occlusion mask + `-3 mm` inward push-in** to guarantee 0% poke-through!
+     - **3-Layer Open Jacket (Gate 3):** `L0 Body` → `L1 Bottom` → `L2 Top (Untucked & Tucked-in)` → `L3 Open Jacket` (colliding against `Body + Bottom + Top` frozen colliders!).
+3. **Heterogeneous Fabric Stiffness Separation:**
+   - **Inner Tee (`tee_lettering_{front,back}.jpg`):** Low bending stiffness soft cotton jersey, overfit air gap, white albedo `sRGB <= 0.88`, crisp 2K diagonal `Creativity doesn't sleep`.
+   - **Bottom (`bottom_{front,back}.png`, charcoal wide-leg pleated trousers):** Medium-high tailored suiting stiffness (holds waistband ring & front pleats, natural knee/pelvis walk creases, back buttoned welt pockets).
+   - **Open Jacket (`jacket_{front,back}.png`, camel structured single-breasted open blazer):** High shoulder/collar/lapel bending stiffness (holds crisp structured shoulder silhouette & notched lapel without paper crumpling; open center front cleanly reveals `Creativity doesn't sleep` on the inner tee!).
+4. **Shared Skeleton Weight Consistency (`rin-23` MIT RWT + Pure NumPy/SciPy `geom.py`):**
+   - All layers share the exact GNM Body skeleton via `rin-23/RobustSkinWeightsTransferCode` (**MIT**) backed by pure BSD-3-Clause NumPy/SciPy + Apache-2.0 Warp CPU `geom.py` (**ZERO `libigl`/`CGAL`, ZERO `sentfromspacevr` GPL-3.0**).
+   - Outer layers (Jacket, Trousers waistband) harmonize smoothing radii so inner sleeves/hems follow joint bends cleanly without elbow/armpit poke-through, paired with runtime/static occlusion masking of fully covered inner triangles.
+5. **Pass/Fail Penetration Pre-Gate + 100-pt Visual Rubric + Visual Veto (`< 50`):**
+   - **Pre-Gate (Pass/Fail, 0 pts):** Body↔Garment AND Garment↔Garment static & dynamic penetration **`< 0.05%`**, GLB/cache budgets, VRAM & runtime telemetry, `temp_input_residuals == 0`, `isolation_clean == true`, pure commercial license PASS.
+   - **Visual Score (100 pts, Neon only):** ① Waistline Handling Untucked/Tucked-in (25) + ② 3-Layer Silhouette & Fabric Stiffness Contrast (25) + ③ Inner Tee Visibility & Print Preservation (25) + ④ 24-Frame Dynamic Motion Stability (25).
+   - **Instant Visual Veto (`< 50`):** Tucked tee poking outside trousers, inner sleeve piercing jacket during arm raise, jacket crumpling like paper, OR all 3 garments clinging like latex → immediate FAIL & redesign.
+6. **H200 Remote Isolation & Approved Phase 4 Cleanup Scope:**
+   - Remote root: **`/home/higgs/multi-layer-bench`** ONLY, lock **`/tmp/gpu_multilayer.lock`** ONLY. Zero `sudo`/`apt`, zero global dotfiles, `TORCH_CUDA_ARCH_LIST="9.0"`, `-o BatchMode=yes`.
+   - Concurrent folders on H200 (`/home/higgs/garment-tee-bench`, `/home/higgs/turntable-vton-bench`, `/home/higgs/hair-bench*`, `=4.49.0`) MUST NEVER be touched (ignored in `FOREIGN`).
+   - **Approved Phase 4 Cleanup Scope (User Confirmed):** After Local Integrity Gate passes, delete ONLY `/home/higgs/multi-layer-bench` and `/tmp/gpu_multilayer.lock`, verify 0 own GPU processes / VRAM release & disk recovery & untouched dotfiles in `reports/multi_layer/cleanup_verification.txt`, and **KEEP `~/.ssh/authorized_keys` (`hair-bench-temp`) and all other project folders completely intact!**
+
+---
+
 # Active Benchmark — `overfit-tee-benchmark` (White Lettering Overfit Tee + Standalone Web GLB)
 
 > **Prior Archives (DO NOT OVERWRITE):**
@@ -170,3 +204,8 @@
 - **[Tee Phase 2.5 — Warp CPU context & inside/outside sign bugs]** Importing Warp opens a 436 MiB CUDA context even for CPU launches → export `CUDA_VISIBLE_DEVICES=""` before importing Warp on CPU jobs and always measure VRAM via `vram_monitor_tee.py`. `mesh_query_point_sign_normal` falsely flags armpit crease points 20–60 mm outside skin as inside → ignore negative signs deeper than 12 mm, confirm with winding numbers, and inspect max strain alongside clipping (`0%` clipping does NOT guarantee absence of 76% webbing strain!).
 - **[Tee Phase 2.5 — Moving sleeve AO smudges & SpringBone cuff kinks]** Static F00 baked AO moves with sleeves → set `occlusionTexture.strength = 0.4` on animated GLBs. Bound each SpringBone's travel by local measured cuff gap (`fit_box`) so the clearance guard doesn't dent rest cuffs.
 - **[Tee Phase 3 — Standalone shell interior poke-through & offline `<model-viewer>`]** Removing alternating inner-shell rows lets long triangles poke through concave folds (`1.4 mm` grey patches) → drop only minimal-chord-lift rows and match quad diagonals inside/outside. `@google/model-viewer` fetches Draco decoder from `gstatic.com` by default → vendor `vendor/draco/` and set `self.ModelViewerElement = { dracoDecoderLocation }` before loading the script; verify offline with `--host-resolver-rules` blocking all external hosts.
+- **[Multi-Layer Phase 0 — Wrong side of a layer without trusted normals]** Root cause: open sheets have no inside, solid cloth has two faces, and near armpits the nearest skin is often the arm, so a normal or nearest-skin test alone misjudges. Prevention: `inter_layer` in `verify_ml_metrics.py` counts a sample as penetrating only when every way to the skin crosses the outer cloth, and counts intersecting triangles separately. Always read the raw (unmasked) number next to the masked one.
+- **[Multi-Layer Phase 0 — Tucked blouse is not a poke]** Cloth hanging over the outside of the waistband looks like penetration. It is excused only in `tucked_in`, within 40 mm of the rim and when no triangle of that piece cuts through; it is reported as `over_waistband_rim_pct`. The rim must come from vertices that belong to triangles: loose vertices moved it to the head.
+- **[Multi-Layer Phase 0 — Occlusion masks and Draco]** Draco reorders triangles, so a mask numbered on the uncompressed export hides wrong cloth. Prevention: number triangles on the DECODED file (`ml_common.glb_triangles`), store the probe centroids, and let viewer and metrics stop when they do not match. `.blend` masks are boolean face attributes `occluded_by_<layer>`, which survive Solidify. Build masks after the last geometry change.
+- **[Multi-Layer Phase 0 — Sheen of dark cloth on the web]** The contract compares web sheen as the largest `sheenColorFactor` channel (weight × tint). A yarn-coloured tint must keep its largest channel at 1.0, or the web weight falls below the range.
+- **[Multi-Layer Phase 0 — Reusing Part 3 modules]** `tee_common.py` holds the path of `/home/higgs/garment-tee-bench`. Prevention: new code imports `ml_common.py`; `build_smoke_outfit.py` sets `tee_common.GB` before importing the tee builder. The first CUDA render in the new root again spent about 200 s (front view 202 s, then 6 s with the cache).

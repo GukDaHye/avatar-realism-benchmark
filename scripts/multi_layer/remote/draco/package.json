@@ -1,0 +1,12 @@
+{
+  "name": "multi-layer-draco",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Draco encode/decode for GLB. gltf-transform is MIT, draco3dgltf is Apache-2.0.",
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "draco3dgltf": "1.5.9"
+  }
+}

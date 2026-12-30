@@ -1,0 +1,178 @@
+{
+  "contract_version": "3.0.0",
+  "project": "multi-layer-benchmark",
+  "mannequin": {
+    "source": "avatar-realism-benchmark Track A (GNM Head + GNM Body, Apache-2.0)",
+    "glb_path": "assets/avatar/gnm_mannequin.glb",
+    "blend_path": "assets/avatar/gnm_mannequin.blend",
+    "params_json": "assets/avatar/gnm_mannequin_params.json",
+    "params_npz": "assets/avatar/gnm_mannequin_params.npz",
+    "vertex_count": 37105,
+    "triangle_count": 74000,
+    "unit_meters": 1.0,
+    "gltf_axes": "Y-up, +Z front, +X subject-left",
+    "blender_axes": "+Z up, -Y front, +X subject-left",
+    "canonical_pose": {
+      "name": "A-Pose",
+      "arm_abduction_deg": 38.0,
+      "leg_abduction_deg": 2.6,
+      "ground_plane_z_m": 0.0
+    },
+    "blender_vs_glb_rule": "Evaluate skin/garment Cycles renders strictly on .blend shaders (ACES 2.0 +0.75 EV); use .glb exclusively for WebGL2 R3F geometry/garment verification."
+  },
+  "garments": {
+    "top": {
+      "layer_role": "inner_top",
+      "description": "White overfit crew-neck short-sleeve cotton jersey t-shirt with diagonal black cursive 'Creativity doesn't sleep' on front and plain white back",
+      "front_image": "assets/samples/tee_lettering_front.jpg",
+      "back_image": "assets/samples/tee_lettering_back.jpg",
+      "fabric_profile": "soft_cotton_jersey_low_bending",
+      "albedo_srgb_max": 0.88,
+      "roughness_range": [0.78, 0.90],
+      "sheen_weight_range": [0.25, 0.40],
+      "metallic_max": 0.02,
+      "solidify_thickness_mm": 1.4,
+      "open_boundaries": ["crew_collar", "left_sleeve_cuff", "right_sleeve_cuff", "bottom_hem"]
+    },
+    "bottom": {
+      "layer_role": "trousers_bottom",
+      "description": "Charcoal grey high-waist wide-leg pleated tailored trousers with belt loops, front button/zip fly, double front pleats, and two buttoned back welt pockets",
+      "front_image": "assets/samples/bottom_front.png",
+      "back_image": "assets/samples/bottom_back.png",
+      "fabric_profile": "tailored_wool_twill_medium_high_bending",
+      "roughness_range": [0.74, 0.90],
+      "sheen_weight_range": [0.22, 0.45],
+      "metallic_max": 0.02,
+      "solidify_thickness_mm": 1.8,
+      "open_boundaries": ["waistband", "left_ankle_hem", "right_ankle_hem"]
+    },
+    "jacket": {
+      "layer_role": "outer_open_jacket",
+      "description": "Camel/warm tan structured single-breasted open wool-twill blazer with padded shoulders, notched lapels, open front revealing taupe lining & inner tee print, 2 buttons, chest welt pocket, 2 hip flap pockets, 4-button cuffs, and single center-back vent",
+      "front_image": "assets/samples/jacket_front.png",
+      "back_image": "assets/samples/jacket_back.png",
+      "fabric_profile": "structured_tailored_wool_blazer_high_shoulder_lapel_bending",
+      "roughness_range": [0.74, 0.90],
+      "sheen_weight_range": [0.25, 0.50],
+      "metallic_max": 0.02,
+      "solidify_thickness_mm": 2.4,
+      "open_boundaries": ["open_front_collar_lapel", "left_cuff", "right_cuff", "bottom_hem_with_back_vent"]
+    }
+  },
+  "layering_orders": {
+    "case_2a_untucked": {
+      "sequence": ["L0_body", "L1_bottom", "L2_top"],
+      "description": "Untucked 2-layer: trousers settle on body first and freeze as collider; overfit tee drapes naturally over trouser waistband with air gap"
+    },
+    "case_2b_tucked_in": {
+      "sequence": ["L0_body", "L1_top_tucked", "L2_bottom_over_waist"],
+      "description": "Tucked-in 2-layer: tee lower hem tucked into trouser waist envelope with natural blousing fold above waistband; hidden lower-tee triangles masked via vertex occlusion + inward -3 mm push-in",
+      "inner_push_in_mm": -3.0,
+      "blousing_above_waistband_required": true
+    },
+    "gate3_3layer_untucked": {
+      "sequence": ["L0_body", "L1_bottom", "L2_top_untucked", "L3_open_jacket"],
+      "description": "3-layer untucked: Body -> Bottom -> Untucked Tee -> Structured Open Camel Jacket"
+    },
+    "gate3_3layer_tucked_in": {
+      "sequence": ["L0_body", "L1_top_tucked", "L2_bottom_over_waist", "L3_open_jacket"],
+      "description": "3-layer tucked-in: Body -> Tucked Tee -> Trousers -> Structured Open Camel Jacket (with inner-sleeve & tucked-hem occlusion masking)"
+    }
+  },
+  "phase3_dynamic_architectures": {
+    "frames": 24,
+    "fps": 24,
+    "motion_segments": [
+      {"frames": "0-7", "action": "Arm abduction up to 90 deg and return"},
+      {"frames": "8-15", "action": "1 full walk-in-place cycle"},
+      {"frames": "16-23", "action": "Upper torso left/right rotation (+-25 deg)"}
+    ],
+    "arch_a": {
+      "id": "arch_a_realtime_mixmatch",
+      "name": "Arch A (Realtime Slot Mix-and-Match: Standard Slot Ease + Shared rin-23 MIT RWT + SpringBone + R3F Runtime Occlusion Mask)",
+      "rwt_license": "MIT",
+      "runtime_swap_required": true
+    },
+    "arch_b": {
+      "id": "arch_b_hybrid_warp_xpbd",
+      "name": "Arch B (Hybrid Server Sequential NVIDIA Warp GPU XPBD -> Multi-Layer int16 Vertex Cache in R3F)",
+      "engine": "warp-lang",
+      "license": "Apache-2.0"
+    }
+  },
+  "pre_gate_thresholds": {
+    "body_garment_penetration_pct_max": 0.05,
+    "inter_layer_penetration_pct_max": 0.05,
+    "dynamic_penetration_pct_max": 0.05,
+    "white_tee_albedo_srgb_max": 0.88,
+    "rendered_clipped_white_pct_max": 2.0,
+    "base_color_resolution_min": 2048,
+    "per_layer_web_triangles_max": 30000,
+    "per_layer_draco_glb_max_mb": 5.0,
+    "temp_input_residuals_allowed": 0,
+    "isolation_clean_required": true
+  },
+  "license_policy": {
+    "allowed_runtime_licenses": [
+      "Apache-2.0",
+      "MIT",
+      "MIT-CMU",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "BSD-3-Clause-Clear",
+      "MPL-2.0",
+      "PSF",
+      "ISC",
+      "Zlib",
+      "NVIDIA-CUDA-Runtime"
+    ],
+    "banned_packages_and_weights": [
+      "nvdiffrast",
+      "cubvh",
+      "briaai/RMBG-2.0",
+      "CGAL",
+      "sentfromspacevr/robust-weight-transfer",
+      "libigl",
+      "plyfile",
+      "easydict",
+      "MoGe-2",
+      "Hunyuan3D"
+    ]
+  },
+  "verification_spec": {
+    "cycles_engine": "CYCLES_CUDA",
+    "color_management": "ACES 2.0",
+    "exposure_ev": 0.75,
+    "lighting": "Neutral 5600K studio HDRI with soft directional key light",
+    "fov_deg": 40.0,
+    "cycles_views": [
+      "front",
+      "left45",
+      "right45",
+      "back",
+      "waistline_closeup",
+      "armpit_sleeve_overlap_closeup",
+      "open_jacket_lettering_closeup"
+    ],
+    "webgl2_r3f_required": true
+  },
+  "remote_isolation": {
+    "host": "higgs@172.30.1.212",
+    "root": "/home/higgs/multi-layer-bench",
+    "lock_file": "/tmp/gpu_multilayer.lock",
+    "cuda_arch_list": "9.0",
+    "foreign_ignored_patterns": [
+      "hair-bench*",
+      "gpu_hair*",
+      "hair_bench*",
+      "turntable-vton-bench*",
+      "gpu_turntable*",
+      "gpu_vton*",
+      "turntable_vton*",
+      "garment-tee-bench*",
+      "gpu_tee*",
+      "=4.49.0"
+    ],
+    "phase4_cleanup_policy": "Delete ONLY /home/higgs/multi-layer-bench and /tmp/gpu_multilayer.lock after Local Integrity Gate passes. KEEP ~/.ssh/authorized_keys (hair-bench-temp) and all other concurrent project directories completely untouched."
+  }
+}
