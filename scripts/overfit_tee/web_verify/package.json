@@ -1,0 +1,13 @@
+{
+  "name": "overfit-tee-web-verify",
+  "private": true,
+  "version": "1.0.0",
+  "description": "R3F WebGL2 viewer used by /verify. Runtime licences: three, react, react-dom, @react-three/fiber are MIT.",
+  "dependencies": {
+    "@react-three/fiber": "9.8.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

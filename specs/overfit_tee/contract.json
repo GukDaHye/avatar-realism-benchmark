@@ -1,0 +1,175 @@
+{
+  "contract_version": "2.0.0",
+  "project": "overfit-tee-benchmark",
+  "mannequin": {
+    "source": "avatar-realism-benchmark Track A (GNM Head + GNM Body, Apache-2.0)",
+    "glb_path": "assets/avatar/gnm_mannequin.glb",
+    "blend_path": "assets/avatar/gnm_mannequin.blend",
+    "params_json": "assets/avatar/gnm_mannequin_params.json",
+    "params_npz": "assets/avatar/gnm_mannequin_params.npz",
+    "vertex_count": 37105,
+    "triangle_count": 74000,
+    "unit_meters": 1.0,
+    "gltf_axes": "Y-up, +Z front, +X subject-left",
+    "blender_axes": "+Z up, -Y front, +X subject-left",
+    "canonical_pose": {
+      "name": "A-Pose",
+      "arm_abduction_deg": 38.0,
+      "leg_abduction_deg": 2.6,
+      "ground_plane_z_m": 0.0
+    }
+  },
+  "garment": {
+    "id": "overfit_tee",
+    "slot": "top_overfit_tee",
+    "description": "White overfit drop-shoulder short-sleeve crew-neck cotton jersey t-shirt with diagonal black cursive lettering 'Creativity doesn't sleep' on front and completely plain white back",
+    "front_image": "assets/samples/tee_lettering_front.jpg",
+    "back_image": "assets/samples/tee_lettering_back.jpg",
+    "front_lettering_text": "Creativity doesn't sleep",
+    "back_expected_pattern": "plain_white_no_lettering",
+    "silhouette_targets": {
+      "fit_style": "relaxed_overfit_drop_shoulder",
+      "anchor_zones_only": ["neck_collar_ring", "upper_shoulder_cap"],
+      "anchor_offset_mm": [3.0, 5.0],
+      "drop_shoulder_extension_cm": [3.5, 6.0],
+      "chest_airgap_ease_mm_min": 14.0,
+      "waist_airgap_ease_mm_min": 22.0,
+      "back_airgap_ease_mm_min": 16.0,
+      "sleeve_cuff_airgap_ease_mm_min": 18.0,
+      "sleeve_end_z_ratio": "mid_bicep_to_above_elbow",
+      "hem_length_target": "mid_hip_relaxed",
+      "open_boundaries": ["crew_collar", "left_sleeve_cuff", "right_sleeve_cuff", "bottom_hem"],
+      "solidify_thickness_mm": 1.4
+    }
+  },
+  "pbr_cotton_jersey_spec": {
+    "anti_blowout_white_albedo_srgb_max": 0.88,
+    "anti_blowout_white_albedo_u8_max": 224,
+    "rendered_clipped_white_pct_max": 2.0,
+    "base_color_resolution_min": 2048,
+    "roughness_range": [0.78, 0.90],
+    "metallic_max": 0.02,
+    "specular_ior_level_range": [0.14, 0.26],
+    "sheen_weight_range": [0.25, 0.42],
+    "sheen_roughness_range": [0.55, 0.78],
+    "normal_required": true,
+    "ao_fold_shading_required": true,
+    "fabric_physics_profile": "soft_cotton_jersey_low_bending"
+  },
+  "preprocessing_gate": {
+    "segmentation_model": "facebook/sam2.1-hiera-large",
+    "segmentation_license": "Apache-2.0",
+    "edge_loss_pct_max": 0.0,
+    "grey_halo_ring_max_delta_l": 1.5,
+    "delight_lr_delta_l_max": 0.30,
+    "lettering_min_effective_px": 2048,
+    "temp_input_residuals_allowed": 0
+  },
+  "experimental_matrix": {
+    "phase2_2x2": [
+      {
+        "case_id": "track_c_mode1",
+        "track": "Track C (GNM Overfit Template + Static Warp XPBD)",
+        "mode": "Mode 1 (Front-only -> Inferred Plain Back)",
+        "back_image_allowed": false
+      },
+      {
+        "case_id": "track_c_mode2",
+        "track": "Track C (GNM Overfit Template + Static Warp XPBD)",
+        "mode": "Mode 2 (Front + Back 2 Photos)",
+        "back_image_allowed": true
+      },
+      {
+        "case_id": "track_a_mode1",
+        "track": "Track A (TRELLIS.2-4B 1024^3 NC-Free)",
+        "mode": "Mode 1 (Front-only -> Zero-shot 3D Back)",
+        "back_image_allowed": false
+      },
+      {
+        "case_id": "track_a_mode2",
+        "track": "Track A (TRELLIS.2-4B 1024^3 NC-Free)",
+        "mode": "Mode 2 (Front + Back 2 Photos)",
+        "back_image_allowed": true
+      }
+    ],
+    "phase25_dynamic_motion": {
+      "frames": 24,
+      "fps": 24,
+      "motion_segments": [
+        {"frames": "0-7", "action": "Arm abduction up to 90 deg and return"},
+        {"frames": "8-15", "action": "1 full walk-in-place cycle"},
+        {"frames": "16-23", "action": "Upper torso left/right rotation (+-25 deg)"}
+      ],
+      "methods": [
+        {
+          "id": "physics1_rwt_springbone",
+          "name": "Physics 1 (Realtime R3F 60fps: Static XPBD -> rin-23 MIT RWT + Hem/Sleeve SpringBone)",
+          "rwt_repo": "rin-23/RobustSkinWeightsTransferCode",
+          "rwt_license": "MIT"
+        },
+        {
+          "id": "physics2_warp_xpbd",
+          "name": "Physics 2 (High-Realism Preview: NVIDIA Warp GPU XPBD Cotton Jersey -> int16 Vertex Cache)",
+          "engine": "warp-lang",
+          "license": "Apache-2.0"
+        }
+      ]
+    }
+  },
+  "pre_gate_thresholds": {
+    "static_clipping_pct_max": 0.05,
+    "dynamic_clipping_pct_max": 0.05,
+    "web_target_max_triangles": 28000,
+    "standalone_glb_target_mb": [2.0, 4.0],
+    "standalone_glb_hard_max_mb": 6.0,
+    "side_seam_delta_e_good": 2.0,
+    "side_seam_delta_e_max": 3.5,
+    "mode1_back_dark_ink_bleed_pct_max": 0.05,
+    "temp_input_residuals_allowed": 0,
+    "isolation_clean_required": true
+  },
+  "license_policy": {
+    "allowed_runtime_licenses": ["Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "BSD-3-Clause-Clear", "MPL-2.0", "PSF", "ISC", "Zlib", "DINOv3-Commercial"],
+    "banned_packages_and_weights": [
+      "nvdiffrast",
+      "cubvh",
+      "briaai/RMBG-2.0",
+      "CGAL",
+      "sentfromspacevr/robust-weight-transfer",
+      "MoGe-2",
+      "Hunyuan3D"
+    ]
+  },
+  "verification_spec": {
+    "cycles_engine": "CYCLES_CUDA",
+    "color_management": "ACES 2.0",
+    "lighting": "Neutral 5600K studio HDRI with soft directional key light for white-on-white fold legibility",
+    "fov_deg": 40.0,
+    "cycles_views": [
+      "front",
+      "left45",
+      "right45",
+      "back",
+      "lettering_closeup",
+      "waist_armpit_airgap_closeup"
+    ],
+    "webgl2_r3f_required": true,
+    "standalone_model_viewer_spec": {
+      "tone_mapping": "aces",
+      "exposure": 0.95,
+      "background": "neutral_studio_grey",
+      "center_origin": [0.0, 0.0, 0.0],
+      "interior_backface_prevention": "thin_solidify_rim_plus_doubleSided_interior_shade",
+      "embedded_texture_min_px": 2048,
+      "draco_compression": true
+    }
+  },
+  "remote_isolation": {
+    "host": "higgs@172.30.1.212",
+    "root": "/home/higgs/garment-tee-bench",
+    "lock_file": "/tmp/gpu_tee.lock",
+    "concurrent_protected_glob": "/home/higgs/hair-bench*",
+    "shared_ssh_key_comment": "hair-bench-temp",
+    "cuda_arch_list": "9.0"
+  }
+}

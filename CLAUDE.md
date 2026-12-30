@@ -1,3 +1,39 @@
+# Active Benchmark — `overfit-tee-benchmark` (White Lettering Overfit Tee + Standalone Web GLB)
+
+> **Prior Archives (DO NOT OVERWRITE):**
+> - `avatar-realism-benchmark` (Part 1): git tag `v1-avatar-realism-benchmark`, `reports/final_comparison.md`, fixed GNM mannequin at `assets/avatar/gnm_mannequin.{glb,blend,params.json,params.npz}` (37,105 verts, Apache-2.0).
+> - `garment-conversion-benchmark` (Part 2): `reports/final_garment_comparison.md`, `reports/license_audit.md`, branches `garment-track-{a,b,c,d}`, `garment-phase25`.
+> - **All new outputs for this run MUST be strictly isolated under:** `specs/overfit_tee/`, `reports/overfit_tee/`, `deliverables/overfit_tee_web_share/`, `outputs/overfit_tee/`, and remote `/home/higgs/garment-tee-bench` (lock `/tmp/gpu_tee.lock`).
+
+## 0. Overfit White Lettering Tee — Top-Priority Technical & License Constraints (FIXED)
+1. **White Tee on Bright Background Edge Preservation:**
+   - Inputs: `assets/samples/tee_lettering_front.jpg` (880×1017, diagonal black cursive `Creativity doesn't sleep`) & `assets/samples/tee_lettering_back.jpg` (785×950, completely plain white back).
+   - `SAM 2.1` (`facebook/sam2.1-hiera-large`, Apache-2.0) + bright-on-bright edge refinement MUST achieve **0% collar rib / sleeve / hem silhouette loss** and **0% grey background halo** around the white edge.
+2. **Overfit Air-Gap (Non-Sticking Ease) Silhouette:**
+   - Latex-like clinging to chest, stomach, waist, or back is **STRICTLY FORBIDDEN (Visual Veto)**.
+   - Implement genuine **drop-shoulder + generous chest/waist/back/sleeve air gap** anchored ONLY at shoulders/neck collar (3–5 mm offset), allowing fabric to hang freely under gravity with visible physical clearance around the waist and armpits.
+3. **Soft Flowing Cotton Jersey & White Exposure Guard (ACES Filmic):**
+   - Prevent blown-out flat white highlights: cap cotton albedo luminance at **`sRGB <= 0.88`** (`<= 224/255`), supply fine cotton jersey micro-normal + matte roughness (`0.78–0.90`) + cloth sheen (`0.25–0.42`, matte low specular) + fold crease AO so vertical drape folds remain unmistakably crisp under ACES 2.0 soft studio key lighting.
+   - Tune `NVIDIA Warp` XPBD cotton jersey parameters to **low bending stiffness** so sleeves and hem drape and sway softly like lightweight/midweight cotton jersey (not stiff cardboard or rubber).
+4. **2K+ Cursive Lettering Sharpness & Strict Mode 1 / Mode 2 Back Separation:**
+   - Front diagonal cursive `Creativity doesn't sleep` thin strokes and flourishes MUST stay sharp and legible (`>= 2048×2048` texture; dedicated front/back UV islands maximizing lettering texel density).
+   - **Mode 1 (`front_only` → inferred plain back):** NEVER read, touch, or inspect `tee_lettering_back.jpg`. Synthesize/infer a natural plain white back using ONLY front clean fabric color/weave. **ANY front lettering bleed, mirroring, or ghosting on the back panel = IMMEDIATE VISUAL VETO!**
+   - **Mode 2 (`front_back`):** Map actual `tee_lettering_back.jpg` onto the back panel and align front/back brightness/color across side seams (`side_seam_delta_e` seamless, De-lighting `ΔL* <= 0.30`).
+5. **Pass/Fail Geometric Pre-Gate + 100-pt Visual Rubric + Visual Veto (`< 50`):**
+   - **Pre-Gate (Pass/Fail, 0 points):** Static & dynamic clipping **`< 0.05%`** (both dense sim & web GLB), target Draco web GLB `2–4 MB` (2K embedded PBR), peak VRAM & Cold/Warm time logged, `temp_input_residuals == 0`, `isolation_clean == true`, pure commercial license PASS.
+   - **Visual Score (100 pts, Neon only):** Air-Gap & Silhouette (25) + Soft Jersey Folds & Anti-Blowout Texture (25) + Cursive Sharpness & Back/Side-Seam Quality (25) + 24-Frame Dynamic Motion Naturalness (25).
+   - **Instant Visual Veto (`< 50`):** Latex sticking, blown-out white blob, unreadable smeared lettering, or Mode 1 back lettering bleed/duplication → immediate FAIL & redesign.
+6. **Pure Commercial License Stack (ZERO NC / GPL):**
+   - **STRICTLY BANNED:** `nvdiffrast` (NVIDIA NC), `cuBVH` (NVIDIA NC), `briaai/RMBG-2.0` (CC BY-NC-4.0), `CGAL` (GPL-3.0), `sentfromspacevr/robust-weight-transfer` (GPL-3.0), paid external APIs, Korea-excluded licenses.
+   - **REQUIRED REPLACEMENTS:** Skin weight transfer = `rin-23/RobustSkinWeightsTransferCode` (**MIT**) + `libigl` (MPL-2.0); Cloth physics = `NVIDIA Warp` (`warp-lang`, **Apache-2.0**); Track A `TRELLIS.2-4B` (**MIT**) `1024³` with NC 3-pack (`nvdiffrast`, `cuBVH`, `RMBG-2.0`) completely removed/stubbed via pure-PyTorch `uv_bake.py`.
+7. **H200 Concurrent-Execution Safety Override (`hair-bench*` Coexistence):**
+   - Remote root: **`/home/higgs/garment-tee-bench`** ONLY. Lock: **`/tmp/gpu_tee.lock`** ONLY.
+   - Zero `sudo`/`apt`, zero `~/.bashrc`/`~/.profile`/`~/.config` edits, `TORCH_CUDA_ARCH_LIST="9.0"`, `-o BatchMode=yes` on every SSH/rsync.
+   - Another active project (`/home/higgs/hair-bench*`) shares `172.30.1.212` and SSH key `hair-bench-temp`. NEVER touch `/home/higgs/hair-bench*`.
+   - Phase 3 cleanup kills ONLY `/home/higgs/garment-tee-bench` processes, deletes ONLY `/home/higgs/garment-tee-bench` and `/tmp/gpu_tee.lock`, verifies **0 GPU processes belonging to `/home/higgs/garment-tee-bench`**, and removes `hair-bench-temp` from `~/.ssh/authorized_keys` **ONLY IF `/home/higgs/hair-bench*` no longer exists** (otherwise leave intact and record in `reports/overfit_tee/cleanup_verification.txt`).
+
+---
+
 # garment-conversion-benchmark — Architecture & Operating Rules
 
 > Prior benchmark archive: `avatar-realism-benchmark` is preserved at git tag `v1-avatar-realism-benchmark` (`reports/final_comparison.md`, `specs/skin_spec.json`). Its fixed Track A GNM mannequin (`GNM Head + GNM Body`, Apache 2.0, 37,105 verts) is staged at `assets/avatar/gnm_mannequin.{glb,blend}` + `gnm_mannequin_params.{json,npz}`.
@@ -108,3 +144,10 @@
 - **[Phase 2.5 — RWT licence trap]** `sentfromspacevr/robust-weight-transfer` is **GPL-3.0**, NOT MIT! Prevention: read every repo's `LICENSE` file; replace with paper author's MIT `rin-23/RobustSkinWeightsTransferCode` + `libigl` (MPL-2.0) (verified within 0.07–0.36 mm p95).
 - **[Phase 2.5 — XPBD substeps, seam welding & web clipping]** Root cause: 20×14 XPBD stretched cloth 17.6% like rubber; unwelded Track C panels separated 4.4 mm; coarse web triangles cut skin (3.4% peak). Prevention: use 64×24 XPBD substeps (3.5% strain), tie `seam_pairs`, widen pencil skirt hems for 22° stride, and run `clear_skin` on web GLB exports.
 - **[Phase 2.5 — `/verify` on skinned GLBs]** Root cause: Blender glTF importer creates an `Icosphere` bone-shape helper mesh and opens at frame 1, causing false 8–9% clipping. Prevention: exclude `pose.bones[].custom_shape` meshes and evaluate at frame 0.
+- **[Tee Phase 0 — `.env` of another project]** Root cause: `/home/higgs/garment-tee-bench/.env` was a copy that still held the `hair-bench-v2` block, so sourcing it sent `HOME`, caches and `PATH` into `/home/higgs/hair-bench-v2`. Prevention: our marked block stays last and overrides every one of those variables; bootstrap and `gpu_lock_h200.sh` stop when any variable still points into `hair-bench`. Never source this file before bootstrap has run.
+- **[Tee Phase 0 — bpy exports "Draco" files without Draco]** Root cause: the `bpy` 5.2.6 wheel lacks `libbf_intern_draco_bridge.so`; the exporter logs an error, writes an uncompressed GLB and does not fail, and the importer cannot read Draco. Prevention: `draco-glb encode|decode` (gltf-transform MIT + draco3dgltf Apache-2.0); read `draco_compressed` from the file, never from the export option.
+- **[Tee Phase 0 — Web sheen becomes 1.0]** Root cause: Blender's glTF exporter writes Sheen Tint as `sheenColorFactor` and drops Sheen Weight, so 0.32 shipped as 1.0. Prevention: put weight × tint into the tint for the export; `/verify` checks `sheen_weight_web` from the file.
+- **[Tee Phase 0 — White albedo exceeds 0.88 only in the web file]** Root cause: JPEG overshoots next to black strokes (0.875 became 0.918 at quality 90). Prevention: fabric at about 0.845, clip at 0.86, JPEG quality 97; the metric takes the worse of `.blend` and GLB.
+- **[Tee Phase 0 — White cotton shown as grey or flat]** Root cause: HDRI level and fill, not the albedo. At level 0.62 the tee had median luma 164. Prevention: use `generate_tee_studio_hdri.py` unchanged for every candidate (level 1.0, strong soft key, weak fill); read `luma_p5_p50_p95` in `exposure_detail` next to the clipped share, because 0 % clipped also fits a grey picture.
+- **[Tee Phase 0 — WebGL2 without Node on the Mac]** Headless Chrome 159 with `--headless=new --use-angle=metal` gives real GPU WebGL2; the page posts its canvas to a local stdlib server, so no driver package is needed. The R3F bundle is built on the H200 (`web_verify/build_bundle.sh`) and must be rebuilt and pulled after editing `src/viewer.jsx`. `r3f_ms_per_frame` of one file varied from 2 to 18 ms between runs (cause not established): repeat before comparing.
+- **[Tee Phase 0 — First CUDA render]** The one-off Hopper kernel compile took 205 s again in the new root; it is cached in `cache/nv`. A `hair-bench` process held about 7.7 GB on the GPU during every tee render so far, so quote wall times together with `foreign_active`.
