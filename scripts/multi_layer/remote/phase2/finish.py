@@ -454,7 +454,8 @@ def web_parts(P0, X, N, atlas, thick, tile, trims=None):
 
 
 def write_glb(path, name, parts, images, look):
-    """images: role -> (bytes, mime); roles base, orm, normal_<material>, optional sheen. look: PBR numbers of the fabric preset."""
+    """images: role -> (bytes, mime); roles base, orm, normal_<material>, optional sheen. look: PBR numbers of the fabric preset.
+    look["materials"], optional: {material: other numbers}, for a lining or buttons."""
     blob, views, acc = bytearray(), [], []
 
     def view(b, target=None):
@@ -480,13 +481,17 @@ def write_glb(path, name, parts, images, look):
     names = list(images)
     imgs = [{"name": f"{name}_{n}", "mimeType": images[n][1], "bufferView": view(images[n][0])} for n in names]
     tex = lambda n, uv=0, **kw: {"index": names.index(n), "texCoord": uv, **kw}
-    sheen = {"sheenColorFactor": [round(look["sheen_weight"] * t, 5) for t in look["sheen_tint_srgb"]], "sheenRoughnessFactor": look["sheen_roughness"]}
-    if "sheen" in images:
-        sheen["sheenColorTexture"] = tex("sheen")
+
+    def ext(m):
+        k = {**look, **look.get("materials", {}).get(m, {})}
+        sheen = {"sheenColorFactor": [round(k["sheen_weight"] * t, 5) for t in k["sheen_tint_srgb"]], "sheenRoughnessFactor": k["sheen_roughness"]}
+        if "sheen" in images:
+            sheen["sheenColorTexture"] = tex("sheen")
+        return {"KHR_materials_sheen": sheen, "KHR_materials_specular": {"specularFactor": 2 * k["specular_ior_level"]}}
     mats = [{"name": f"{name}_{m}", "doubleSided": True,
              "pbrMetallicRoughness": {"baseColorTexture": tex("base"), "metallicRoughnessTexture": tex("orm"), "metallicFactor": 0.0, "roughnessFactor": 1.0},
              "occlusionTexture": tex("orm", strength=1.0), "normalTexture": tex(f"normal_{m}", 1, scale=0.9),
-             "extensions": {"KHR_materials_sheen": sheen, "KHR_materials_specular": {"specularFactor": 2 * look["specular_ior_level"]}}} for m in parts]
+             "extensions": ext(m)} for m in parts]
     g = {"asset": {"version": "2.0", "generator": "multi-layer phase 2"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": name}],
          "meshes": [{"name": name, "primitives": prims}], "materials": mats, "textures": [{"source": i, "sampler": 0} for i in range(len(names))], "images": imgs,
          "samplers": [{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497}], "accessors": acc, "bufferViews": views, "buffers": [{"byteLength": 0}],

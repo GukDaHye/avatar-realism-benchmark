@@ -13,7 +13,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SMOKE = f"{ROOT}/outputs/multi_layer/verify_smoke"
-GROUPS = ["body", "poke_web", "poke_dense", "poke_file", "order", "rim", "masks", "licence", "hygiene", "files", "pictures"]
+GROUPS = ["armpit", "body", "poke_web", "poke_dense", "poke_file", "order", "rim", "masks", "licence", "hygiene", "files", "pictures"]
 LIMIT = 0.05
 results = {}
 
@@ -113,6 +113,24 @@ def poke_web():
 
 def poke_dense():
     poke("blend")
+
+
+def armpit():
+    """Side of the loose tee below the armpit: the nearest skin is the arm. Nested there is 0 %, cloth pushed out through the jacket there is found (Gate 3 files)."""
+    g3 = "/home/higgs/multi-layer-bench/outputs/gate3/gate3_3layer_untucked"
+    b = mc.body()
+    (v, t), J = (mc.gc.garment_arrays(mc.open_layer(f"{g3}/case3a_{k}.glb"))[:2] for k in ("top", "jacket"))
+    r = mm.inter_layer(b, (v, t), J, n=100_000)
+    check("armpit: tee side inside the blazer is 0 %", r["penetration_pct"] == 0 and r["intersecting_triangles"] == 0, {k: r[k] for k in ("penetration_pct", "penetration_pct_without_torso_way", "covered_samples")})
+    blazer = mc.bvh(*J)
+    for sg in (1, -1):
+        c = v[np.argmin(np.linalg.norm(v - [sg * 0.2, 0.072, 1.05], axis=1))]
+        out = np.array(blazer.find_nearest(Vector(c))[0]) - c
+        for past in (0.012, 0.025):
+            v2 = v.copy()
+            v2[np.linalg.norm(v - c, axis=1) < 0.025] += out * (1 + past / np.linalg.norm(out))
+            r = mm.inter_layer(b, (v2, t), J, n=100_000)
+            check(f"armpit: tee pushed {past * 1000:.0f} mm out through the blazer, {'left' if sg > 0 else 'right'}", r["penetration_pct"] > LIMIT and r["intersecting_triangles"] > 0, {k: r[k] for k in ("penetration_pct", "penetration_pct_without_torso_way", "intersecting_triangles")})
 
 
 def poke_file():

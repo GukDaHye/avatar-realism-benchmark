@@ -44,9 +44,9 @@ def main():
     V, F, C = [z["base"]], [np.r_[q[:, [0, 1, 2]], q[:, [0, 2, 3]]]], [np.tile([205, 165, 140], (2 * len(q), 1))]
     for f in a.states:
         s = np.load(f)
-        top = "front" in s["pieces"]
-        F.append(s["triangles"] + sum(map(len, V))), V.append(s["vertices"] + s["normals"] * (0.0014 if top else 0.0018))
-        C.append(np.tile([235, 235, 232] if top else [105, 107, 115], (len(s["triangles"]), 1)))
+        top, jacket = os.path.basename(f).startswith("top"), os.path.basename(f).startswith("jacket")
+        F.append(s["triangles"] + sum(map(len, V))), V.append(s["vertices"] + s["normals"] * (0.0014 if top else 0.0024 if jacket else 0.0018))
+        C.append(np.tile([235, 235, 232] if top else [190, 145, 105] if jacket else [105, 107, 115], (len(s["triangles"]), 1)))
     V, F, C = map(np.concatenate, (V, F, C))
     m = wp.Mesh(points=wp.array(V.astype(np.float32), dtype=wp.vec3), indices=wp.array(F.ravel().astype(np.int32), dtype=int))
     z0, z1, w = map(float, a.zoom.split(","))

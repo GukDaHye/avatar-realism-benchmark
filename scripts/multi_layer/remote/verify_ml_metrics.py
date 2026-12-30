@@ -69,17 +69,25 @@ def inter_layer(b, inner, outer, mask=None, rim_allowance=False, n=SAMPLES):
     p, _, k = vm.surface_samples(v, t, np.zeros((len(t), 3, 2)), n)
     N = tri_normals(v, t)[k]
     skin, O, I = mc.bvh(b.v, b.quads), mc.bvh(ov, ot), mc.bvh(v, t)
+    # Beside the chest the nearest skin of a loose tee can be the arm, across the outer sleeve. Such a sample may also go to the nearest torso skin.
+    limb = np.array([j.split("_")[1:2] in (["arm"], ["elbow"], ["hand"]) for j in b.joint_names])[b.dom[b.quads]].any(1)
+    torso, by_torso = mc.bvh(b.v, b.quads[~limb]), np.zeros(n, bool)
     near_outer = ((p > ov.min(0) - COVER_M) & (p < ov.max(0) + COVER_M)).all(1)
     bad, cov, dist = np.zeros(n, bool), np.zeros(n, bool), np.full(n, np.nan)
     for i in np.flatnonzero(near_outer):
         q, m = Vector(p[i]), Vector(N[i])
-        s, _, _, d = skin.find_nearest(q)
+        s, _, face, d = skin.find_nearest(q)
         ways = [((s - q) / d, d)] if d > 1e-6 else []
         hits = sorted((h, sg) for h, sg in ((skin.ray_cast(q + m * sg * 1e-5, m * sg, REACH_M)[3], sg) for sg in (1, -1)) if h is not None)
         if len(hits) == 2 and hits[0][0] < 0.5 * hits[1][0]:
             hits = hits[:1]  # clearly this side; between two body parts of similar distance both ways count
         ways += [(m * sg, h) for h, sg in hits]
         free = next((u for u, h in ways if O.ray_cast(q + u * 1e-5, u, h)[0] is None), None)
+        if free is None and ways and limb[face]:
+            s, _, _, d = torso.find_nearest(q)
+            u = (s - q) / max(d, 1e-9)
+            if d < REACH_M and O.ray_cast(q + u * 1e-5, u, d)[0] is None:
+                free, by_torso[i] = u, True
         if free is None and ways:
             bad[i] = True
         elif free is not None:
@@ -94,7 +102,7 @@ def inter_layer(b, inner, outer, mask=None, rim_allowance=False, n=SAMPLES):
     pct = lambda sel, vs: round(100 * float((sel & vs).sum()) / max(int(((bad | cov) & vs).sum()), 1), 4)
     hard, every = bad & ~rim, np.ones(n, bool)
     return {"penetration_pct": pct(hard, vis), "penetration_pct_raw_unmasked": pct(hard, every), "over_waistband_rim_pct": pct(rim, vis),
-            "penetration_pct_including_over_rim": pct(bad, vis),
+            "penetration_pct_including_over_rim": pct(bad, vis), "penetration_pct_without_torso_way": pct(hard | by_torso, vis), "penetration_pct_raw_without_torso_way": pct(hard | by_torso, every),
             "covered_samples": int(((bad | cov) & vis).sum()), "covered_samples_raw": int((bad | cov).sum()),
             "penetrating_samples": int((hard & vis).sum()), "penetrating_samples_raw": int(hard.sum()),
             "max_depth_mm": round(1000 * float(dist[hard & vis].max()), 2) if (hard & vis).any() else 0.0,
