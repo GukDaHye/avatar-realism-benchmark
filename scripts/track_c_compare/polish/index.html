@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track C and Track A, 360° comparison</title>
+<link rel="icon" href="data:,">
+<!-- Needs any local HTTP server, no internet:  python3 -m http.server 8000  in this folder, then http://localhost:8000 -->
+<style>
+  html, body { margin: 0; height: 100%; background: #d4d4d4; font: 500 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1d1d1f; }
+  model-viewer { width: 100%; height: 100%; background: #d4d4d4; --poster-color: #d4d4d4; --progress-bar-color: #1d1d1f; }
+  nav { position: fixed; top: 16px; left: 16px; display: flex; flex-wrap: wrap; gap: 8px; max-width: calc(100% - 32px); }
+  .pill { display: flex; flex-wrap: wrap; padding: 3px; border-radius: 20px; background: #ffffffd9; box-shadow: 0 1px 4px #0002; }
+  button { border: 0; border-radius: 999px; padding: 9px 14px; font: inherit; color: inherit; background: transparent; cursor: pointer; }
+  button:hover { background: #0000000f; }
+  button[aria-pressed="true"] { background: #1d1d1f; color: #fff; }
+  button:focus-visible { outline: 2px solid #0a63d1; outline-offset: 2px; }
+  #error { position: fixed; inset: auto 16px 16px; padding: 12px 16px; border-radius: 12px; background: #fff; }
+</style>
+<script>
+  // The Draco decoder comes from this folder. The library's default is a CDN.
+  self.ModelViewerElement = { dracoDecoderLocation: new URL('./vendor/draco/', location.href).href };
+</script>
+<script type="module" src="./vendor/model-viewer.min.js"></script>
+</head>
+<body>
+<model-viewer id="viewer" src="./track_c_tee_standalone.glb" alt="Track C: white overfit T-shirt with diagonal black script lettering"
+  tone-mapping="aces" exposure="0.92" environment-image="./studio_raking.hdr" shadow-intensity="0.75" shadow-softness="0.9"
+  camera-controls auto-rotate auto-rotate-delay="1200" rotation-per-second="24deg" interaction-prompt="none" touch-action="pan-y"
+  camera-orbit="0deg 84deg 1.75m" camera-target="0m 0m 0m" min-camera-orbit="auto 10deg 0.5m" max-camera-orbit="auto 170deg 12m"></model-viewer>
+<nav aria-label="Preview controls">
+  <div class="pill" role="group" aria-label="Model">
+    <button data-src="./track_c_tee_standalone.glb" data-distance="1.75m" data-alt="Track C: white overfit T-shirt with diagonal black script lettering" aria-pressed="true">Track C: Single Tee</button>
+    <button data-src="./track_a_tee_standalone_baseline.glb" data-distance="1.75m" data-alt="Track A Mode 2 baseline: white T-shirt with diagonal black script lettering" aria-pressed="false">Track A: Mode 2 Baseline</button>
+    <button data-src="./track_c_3layer_standalone.glb" data-distance="3.2m" data-alt="Track C: camel blazer over the lettering T-shirt and charcoal trousers" aria-pressed="false">Track C: 3-Layer Outfit</button>
+  </div>
+  <div class="pill">
+    <button id="rotate" aria-pressed="true">Auto-rotate</button>
+    <button id="reset">Reset view</button>
+  </div>
+</nav>
+<p id="error" role="alert" hidden></p>
+<script>
+  const viewer = document.getElementById('viewer'), rotate = document.getElementById('rotate'), error = document.getElementById('error');
+  const models = [...document.querySelectorAll('[data-src]')], current = () => models.find((m) => m.getAttribute('aria-pressed') === 'true');
+  const fail = (text) => { error.textContent = text; error.hidden = false; };
+  const setOrbit = (orbit) => { viewer.setAttribute('camera-orbit', ''); viewer.setAttribute('camera-orbit', orbit); };   // the same value again would not be applied after a drag
+  const distance = (b) => `${parseFloat(b.dataset.distance) * Math.max(1, 0.9 * innerHeight / innerWidth)}m`;   // further away on a narrow screen, so that sleeves stay in the picture
+  if (innerWidth < 0.9 * innerHeight) setOrbit(`0deg 84deg ${distance(current())}`);
+  for (const b of models) b.onclick = () => {
+    const old = current();
+    if (b === old) return;
+    models.forEach((m) => m.setAttribute('aria-pressed', m === b));
+    error.hidden = true;
+    viewer.setAttribute('alt', b.dataset.alt);
+    viewer.setAttribute('src', b.dataset.src);
+    // Both tees share one fixed distance, so a switch keeps the camera and shows their true sizes. The outfit is taller and gets its own distance.
+    if (b.dataset.distance !== old.dataset.distance) {
+      const o = viewer.getCameraOrbit();
+      setOrbit(`${o.theta}rad ${o.phi}rad ${distance(b)}`);
+      viewer.addEventListener('load', () => viewer.jumpCameraToGoal(), { once: true });
+    }
+  };
+  // Fetch the other two files once the first picture is there; a later switch then comes from the browser cache.
+  viewer.addEventListener('load', () => { for (const b of models) if (b !== current()) fetch(b.dataset.src, { priority: 'low' }).then((r) => r.blob()).catch(() => {}); }, { once: true });
+  rotate.onclick = () => {
+    const on = rotate.getAttribute('aria-pressed') !== 'true';
+    rotate.setAttribute('aria-pressed', on);
+    viewer.toggleAttribute('auto-rotate', on);
+  };
+  document.getElementById('reset').onclick = () => {
+    viewer.resetTurntableRotation(0);
+    setOrbit(`0deg 84deg ${distance(current())}`);
+    viewer.cameraTarget = '0m 0m 0m';
+    viewer.fieldOfView = 'auto';
+  };
+  viewer.addEventListener('error', () => fail('The model could not be loaded.'));
+  if (location.protocol === 'file:') fail('Browsers block 3D files opened by double-click. In this folder run: python3 -m http.server 8000, then open http://localhost:8000');
+</script>
+</body>
+</html>
