@@ -5,7 +5,8 @@
 
 - **Part 1 — Avatar Realism Benchmark (`v1-avatar-realism-benchmark`):** 민머리 실사 GNM 얼굴 파이프라인 검증(Gate 1) 후 동일 얼굴 기반 **`Track A (GNM Body)` vs `Track B (SAM 3D Body → MHR)`** 비교 (RTX 5080 16GB)
 - **Part 2 — Garment Conversion Benchmark (`garment-track-*` / `garment-phase25`):** 확정 GNM 마네킹(`37,105` 정점, Apache 2.0) 위에 2D 의상 사진 3종(블레이저·트위드 스커트·구김 셔츠)을 3D 착용 의상으로 변환하는 **`Track A (TRELLIS.2 1024³/1536³)` vs `Track B (SwiftTailor)` vs `Track C (GNM 템플릿)` vs `Track D (SAM 3D Objects)`** × **Mode 1/2** × **Phase 2.5 동적 물리** 비교 (H200 NVL 141GB)
-- **Part 3 — Overfit White Lettering Tee Benchmark & Standalone Web GLB (`main` + `GukDaHye/overfit-tee-*`):** 흰 배경 위 흰색 대각선 필기체(`Creativity doesn't sleep`) 오버핏 반팔 티셔츠 1종을 대상으로 **Mode 1(앞면 단독 → 뒷면 추론) vs Mode 2(앞+뒤 2장)**, **Track C vs Track A(NC·GPL 완전 제거판)**, **Physics 1(`rin-23` MIT RWT+SpringBone) vs Physics 2(`NVIDIA Warp` GPU XPBD → `int16` 캐시, 24프레임)**, **동료 웹사이트 공유용 단독 `.glb`(`<model-viewer>` 오프라인 360°)**까지 End-to-End 검증 완료 (H200 NVL 141GB + 실제 Chrome WebGL2 R3F)
+- **Part 3 — Overfit White Lettering Tee Benchmark & Standalone Web GLB (`GukDaHye/overfit-tee-*`):** 흰 배경 위 흰색 대각선 필기체(`Creativity doesn't sleep`) 오버핏 반팔 티셔츠 1종을 대상으로 **Mode 1 vs Mode 2**, **Track C vs Track A(NC·GPL 완전 제거판)**, **Physics 1(`rin-23` MIT RWT+SpringBone) vs Physics 2(`NVIDIA Warp` GPU XPBD → `int16` 캐시, 24프레임)**, **동료 웹사이트 공유용 단독 `.glb`(`<model-viewer>` 오프라인 360°)** 검증 완료
+- **Part 4 — Multi-Layer 3D Dressing & Track A vs Track C Final Adoption (`main`):** 확정 GNM 마네킹 위에 **2-Layer(빼입기 vs 넣어입기+블라우징) → 3-Layer(구조화 카멜 오픈 자켓) 순차 `NVIDIA Warp GPU XPBD` → 24프레임 동적 모션 & 웹 R3F 믹스앤매치(`Arch A` 실시간 슬롯 vs `Arch B` 서버 순차 XPBD `int16` 캐시)** 및 **Track A(고정 기준선) vs Track C 정면 비교·단독 웹 비교 패키지**까지 End-to-End 완료
 
 ---
 
@@ -166,6 +167,38 @@
 ![Phase 2.5 Cycles Dynamic Strip](reports/overfit_tee/physics1_vs_physics2_cycles_strip.png)
 ![Phase 2.5 WebGL2 R3F Dynamic Strip](reports/overfit_tee/physics1_vs_physics2_r3f_strip.png)
 ![Overfit Tee Unified Overview](reports/overfit_tee/unified_comparison_sheet.png)
+
+</details>
+
+---
+
+## Part 4. Multi-Layer 3D Dressing (`multi-layer-benchmark`) & Track A vs Track C 정면 비교
+
+> 멀티 레이어 리포트: [`reports/multi_layer/final_comparison.md`](reports/multi_layer/final_comparison.md) · 라이선스 감사: [`reports/multi_layer/license_audit.md`](reports/multi_layer/license_audit.md) · 웹 R3F 믹스앤매치 공유 패키지: [`deliverables/multi_layer_web_share/`](deliverables/multi_layer_web_share/)  
+> Track A(기준선) vs Track C 정면 비교 리포트: [`reports/track_a_vs_track_c/final_comparison.md`](reports/track_a_vs_track_c/final_comparison.md) · 단독 `<model-viewer>` 비교 패키지: [`deliverables/track_c_web_share/`](deliverables/track_c_web_share/)
+
+### 4.1 3-Layer 순차 XPBD 착장 (빼입기 vs 넣어입기 → 오픈 자켓) & 24프레임 웹 R3F 아키텍처 비교
+확정 GNM 마네킹 위에 **흰 오버핏 면 저지 티셔츠 + 차콜 와이드 플리츠 슬랙스 + 카멜 구조화 오픈 블레이저(Mode 2 앞·뒤 6장)**를 순차 안착하고 24프레임(팔 90° 외전 + 걷기 1주기 + 상체 ±25° 회전)에서 실시간 믹스앤매치(`Arch A`) vs 서버 순차 XPBD(`Arch B`)를 검증했습니다.
+
+| 검증 단계 | 구성 | 바디·전 레이어 관통률 | H200 자체 VRAM | 웹 GLB / 캐시 | Chrome WebGL2 R3F | 독립 채점 |
+|---|---|---:|---:|---|---:|---:|
+| **Gate 1 (전처리 6장)** | `SAM 2.1` + 오픈 자켓 개방 마스크(`14.99%`) + 3소재 강성 프리셋 | — | `2.164 GB` | — | — | **96 / 100 PASS** |
+| **Gate 2 · Case 2A / 2B** | 2-Layer 빼입기(`Body→Bottom→Top`) vs 넣어입기(`Body→Top→Bottom` + 블라우징 + `-3 mm` Push-in) | **0.000%** (교차 0) | `0.955 GB` | `1.73 + 3.59 MB` | `2.03–2.15 ms/f` | **93.0 / 94.0 PASS** |
+| **Gate 3 · Case 3A / 3B** | 3-Layer 오픈 카멜 블레이저(패드 어깨·노치드 라펠·토프 새틴 안감·뒷트임) | **0.000%** (3쌍 전수) | `0.857 GB` | `1.73 + 3.59 + 2.91 MB` | `2.37–2.40 ms/f` | **92.5 / 94.0 PASS** |
+| **Phase 3 · Arch A** | 실시간 슬롯 믹스앤매치 (`rin-23` MIT RWT + 라이브 `SpringBone` + R3F 런타임 오클루전 마스크) | **0.000%** (24f 웹·Chrome) | **`0.00 GB`** (CPU `59.5s`) | **`8.44 MB`** | **`1.66 ms/f`** (토글 `2.3ms`·스왑 `1.6ms`) | **86.0 / 100 PASS** |
+| **Phase 3 · Arch B** | 하이브리드 서버 순차 `NVIDIA Warp GPU XPBD` → 3벌 `int16` 버텍스 캐시 | **0.000%** (24f 전수) | **`1.70 GB`** (Warm `151.8s`) | **`12.87 MB`** (캐시 `4.63 MB`) | **`1.82 ms/f`** (60fps) | **90.5 / 100 PASS** |
+
+- **프로덕션 하이브리드 2단 채택안:** 브라우징·즉석 갈아입히기 단계는 **Arch A**(0대기 `1.6–2.8 ms` 토글/스왑, 서버 GPU `0 GB`, 60fps)로 서빙하고, 코디 확정 후 고실사 룩북·워킹 프리뷰만 백그라운드 GPU(24 GB L4/4090 충분)에서 **Arch B** `int16` 캐시로 비동기 업그레이드하는 구조를 권고합니다.
+- **Track A(고정 기준선, SHA-256 10/10 불변) vs Track C 정면 비교 결론:** 단품 웹 뷰어(Track C Mode 2 **`94.7`** / Mode 1 **`93.3`** vs Track A Mode 2 `82.7` / Mode 1 **`38.0 Visual Veto`**)와 멀티 레이어 실시간 피팅룸(Track C `90.5–94.0`, Track A 불가) 모두 **Track C 압승** (VRAM **24.6배 절감**, R3F **2배 고속**, 게이트 모델 `DINOv3` 없이 **100% 공개 Apache-2.0/MIT/BSD**, 44,135 파일 스캔 금지 패키지 0건).
+
+<details>
+<summary>Part 4 멀티 레이어 비교 시트 · 24f Arch A/B 스트립 · Track A vs Track C 정면 비교 & 단독 &lt;model-viewer&gt; 시트 보기</summary>
+
+![Track A vs Track C Standalone Model Viewer Comparison](deliverables/track_c_web_share/standalone_compare_sheet.png)
+![Gate 3 3-Layer Open Jacket Sheet](reports/multi_layer/gate3_3layer_sheet.png)
+![Phase 3 Arch A vs Arch B Cycles Dynamic Strip](reports/multi_layer/arch_a_vs_arch_b_cycles_strip.png)
+![Phase 3 Arch A vs Arch B WebGL2 R3F Strip](reports/multi_layer/arch_a_vs_arch_b_r3f_strip.png)
+![Multi-Layer Web Share Interactive Preview](deliverables/multi_layer_web_share/multi_layer_web_preview_sheet.png)
 
 </details>
 
