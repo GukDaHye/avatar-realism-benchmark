@@ -66,9 +66,30 @@
 
 ## 3. 웹 공유용 단독 `.glb` 패키징 (`deliverables/track_c_web_share/`)
 
-동료가 브라우저에서 **Track C 단품 vs Track A Mode 2 기준선 vs Track C 3-Layer 통합본**을 즉시 360° 비교할 수 있도록 오프라인 `<model-viewer>` ACES(`exposure="0.95"`) 패키지를 구성했습니다:
-- [`deliverables/track_c_web_share/track_c_tee_standalone.glb`](../../deliverables/track_c_web_share/track_c_tee_standalone.glb) (기본 · `3.86 MB` Draco, 중심 `(0,0,0)` 오차 `0.005 mm`, 무손실 2K PNG, 내부 13% 음영)
-- [`deliverables/track_c_web_share/track_a_tee_standalone_baseline.glb`](../../deliverables/track_c_web_share/track_a_tee_standalone_baseline.glb) (기준선 · Track A Mode 2 무변경 메쉬 중심 `(0,0,0)` 정렬본)
-- [`deliverables/track_c_web_share/track_c_3layer_standalone.glb`](../../deliverables/track_c_web_share/track_c_3layer_standalone.glb) (Track C 3-Layer 통합 단독본 · `7.47 MB` Draco, 중심 `(0,0,0)`)
-- [`deliverables/track_c_web_share/index.html`](../../deliverables/track_c_web_share/index.html) (+ 로컬 `vendor/` `model-viewer` & Draco WASM — 외부 요청 0건 · 콘솔 오류 0건)
+동료가 브라우저에서 **Track C 단품 vs Track A Mode 2 기준선 vs Track C 3-Layer 통합본**을 즉시 360° 비교할 수 있도록 오프라인 `<model-viewer>` ACES(`tone-mapping="aces"`, `exposure="0.92"`, `shadow-intensity="0.75"`, 번들 레이킹 HDRI `environment-image="./studio_raking.hdr"`) 패키지를 구성했습니다:
+- [`deliverables/track_c_web_share/track_c_tee_standalone.glb`](../../deliverables/track_c_web_share/track_c_tee_standalone.glb) (기본 · **`2.30 MB`** Draco `4/4`, `44,301` tris, 중심 `(0,0,0)` 오차 `0.0025 mm`, `3K` BaseColor PNG + `512px` 심리스 코튼 저지/리브 Normal·Roughness `KHR_texture_transform` `72×/70×` + `2K` `occlusionTexture` `strength 0.88` + `KHR_materials_sheen` `0.38/0.80`, 내부 13% 음영)
+- [`deliverables/track_c_web_share/track_a_tee_standalone_baseline.glb`](../../deliverables/track_c_web_share/track_a_tee_standalone_baseline.glb) (기준선 · Track A Mode 2 **무변경** 메쉬 중심 `(0,0,0)` 정렬본 · `2.64 MB` Draco `1/1`, `22,013` tris, `SHA-256 a69ca22914ea...` 10/10 기준선 불변)
+- [`deliverables/track_c_web_share/track_c_3layer_standalone.glb`](../../deliverables/track_c_web_share/track_c_3layer_standalone.glb) (Track C 3-Layer 통합 단독본 · **`4.69 MB`** Draco `11/11`, `230,140` tris, 중심 `(0,0,0)` 오차 `0.0008 mm`, 차콜 슬랙스 `76×` / 카멜 블레이저 `68×` 2/2 울-트윌 Normal·Roughness + 3D 입체 라펠·포켓·단추·허리 핀턱·센터 크리즈 + `2K` AO `strength 0.86/0.85`)
+- [`deliverables/track_c_web_share/studio_raking.hdr`](../../deliverables/track_c_web_share/studio_raking.hdr) (번들 로컬 5600K 사선 레이킹 스튜디오 HDRI · `345 KB`, Fill/Key `0.15`, 정면/후면 양방향 좌상단 사선 키라이트)
+- [`deliverables/track_c_web_share/index.html`](../../deliverables/track_c_web_share/index.html) (+ 로컬 `vendor/` `model-viewer 4.4.0` & Draco WASM — 외부 요청 `0`건 · 콘솔 오류 `0`건 · 390px 모바일 레이아웃 오버플로 없음)
 - 검수 시트 및 지표: [`standalone_compare_sheet.png`](../../deliverables/track_c_web_share/standalone_compare_sheet.png), [`package_metrics.json`](../../deliverables/track_c_web_share/package_metrics.json)
+
+### 3.1 4대 질감·주름·2K AO·레이킹 HDRI 보강 패치 재검수 결과 (Neon 독립 판정: **PASS**)
+
+초기 Track C 단독 `.glb` 시각 검수에서 식별된 ① 원단 직조감 부재(점토/플라스틱 질감), ② 등판·소매·자켓·슬랙스의 평면성, ③ `<model-viewer>` 기본 평면광 + AO 부재로 인한 흰색 입체감 소실 3대 결함을 핀포인트 재구축해 독립 시각 검수를 완료했습니다(**Track A 10/10 파일 무변경 유지**).
+
+![Track C 보강 패치 전후(Before vs After) 비교 시트](./before_vs_after_texture_wrinkle.png)
+
+| 보강 항목 | 패치 전 (Before) | 패치 후 (After · 검증 실측) | 독립 시각 판정 |
+|---|---|---|---|
+| **① glTF 표준 마이크로 직조 + Sheen** | 절차적 노드 의존 / 직조 미노출 | `512px` 심리스 PNG Normal+Roughness + `KHR_texture_transform` (`TEXCOORD_1` m단위: **저지 `72×`**, 리브 `70×`, **슬랙스 트윌 `76×`**, **블레이저 트윌 `68×`**) + `KHR_materials_sheen` (`0.80`), 저지 `Roughness 0.863–0.937`, 울-트윌 `0.804–0.898` | **PASS** — `Creativity doesn't sleep` 잉크 위로도 니트 골이 그대로 통과하며 슬랙스·라펠 사선 트윌이 근접 뷰에서 뚜렷 |
+| **② 흐늘거리는 주름 깊이 & 3-Layer 입체화** | 밋밋한 등판·원통형 자켓/슬랙스 | 저지 `Warp XPBD` 저강성 재드레이핑(과도한 스무딩 제거)으로 앞/뒤/겨드랑이/소매 세로 주름 복원 + **블레이저 3D 접힌 라펠·플랩 포켓·가슴 웰트·단추·팔꿈치/등판 주름** & **슬랙스 3D 더블 허리 핀턱·센터 크리즈·무릎 드레이프** 입체화 | **PASS** — 정후면(`Back 180°`)과 좌측 45°에서 면 저지 특유의 자연스러운 세로 처짐 주름과 자켓·슬랙스 입체 윤곽 확인 |
+| **③ 2K 주름 접촉 음영(AO) 베이크** | AO 텍스처 미분리/약함 | 하이폴리 주름 접촉 음영 `2048px` PNG/JPG 베이크 → glTF `occlusionTexture` (`tee 0.88`, `inside 0.85`, `trousers 0.86`, `blazer 0.85`) | **PASS** — 라펠 안쪽·겨드랑이·주름 골짜기·핀턱 틈새에 실제 천 그림자 깊이 형성 |
+| **④ 번들 레이킹 HDRI & 노출 제어** | `<model-viewer>` 기본 평면광 (`neutral`) | 로컬 [`studio_raking.hdr`](../../deliverables/track_c_web_share/studio_raking.hdr) (`345 KB`, `5600K`, Fill/Key `0.15`), ACES `exposure 0.92`, `shadow 0.75`, 흰색 알베도 최대 **`0.8431`** (`≤0.88`), 클리핑 화이트 전 뷰 **`0.0%`**, 외부 요청 **`0`건**, 콘솔 오류 **`0`건** | **PASS** — 흰색 날아감 없이 명암 경계가 선명하며 오프라인 완벽 동작 |
+| **관통률·용량·전환 속도** | 단품 `3.86 MB` / 3-Layer `7.47 MB` | 단품 **`2.30 MB`** (`44.3K` tris) · 3-Layer **`4.69 MB`** (`230.1K` tris), 배포 GLB 전 쌍 관통 **`0.000%`** (양성 오류 대조군 `14.5–32.2%` 정상 탐지), 로컬 Chrome 전환 **`59–92 ms`** | **PASS** — 단품은 `2–4 MB` 목표 정중앙, 3-Layer는 이전 대비 `37%` 경량화 |
+
+> **정직한 한계 및 운영 유의사항 (Builder 보고 + Neon 확인):**
+> - **3-Layer 폴리곤 수·용량 트레이드오프:** [`track_c_3layer_standalone.glb`](../../deliverables/track_c_web_share/track_c_3layer_standalone.glb)는 3D 입체 라펠·핀턱·주름 보존을 위해 `230,140` tris / `4.69 MB`로 구성되어 단품(`44,301` tris / `2.30 MB`) 대비 저사양 모바일에서는 부하가 큽니다. 모바일 프로덕션 배포 시에는 3-Layer 노멀 맵 베이킹 기반 `40–60K` tris 경량 LOD 생성을 권장합니다.
+> - **지오메트리 보강 방식:** 단품 티셔츠 주름은 순수 `Warp XPBD` 물리 시뮬레이션이며, 3-Layer 블레이저 팔꿈치/등판 주름 및 슬랙스 허리 핀턱·센터 크리즈·무릎 드레이프는 안착된 `Warp XPBD` 메쉬 위에 3D 지오메트리 릴리프를 추가 조각했습니다(허리 핀턱은 오픈 자켓 앞단 옆으로 보이도록 안쪽으로 ~40 mm 배치).
+> - **세부 잔여 관찰:** 정면 시점에서 흉부 곡률에 따라 `"Crea"` 시작부가 약하게 단축되며, 가랑이 부위에 미세한 오목감이 남아 있습니다. 실 Chrome 159 실행 시 치명 오류는 `0`건이나 `model-viewer` 내부 비치명 경고 2건(`RGBELoader` deprecation, `rAF timed out in updateSource`)이 기록되었습니다.
+> - **원격 H200 격리 원복:** 작업용 임시 디렉터리 `/home/higgs/trackc-polish-bench`와 락 파일 `/tmp/gpu_trackc_polish.lock`만 삭제·검증([`cleanup_verification.txt`](./cleanup_verification.txt))했으며, 동시 운영 중인 타 프로젝트(`/home/higgs/garment-tee-bench`, `/home/higgs/turntable-vton-bench`) 및 공용 SSH 키는 일절 건드리지 않고 보존했습니다.

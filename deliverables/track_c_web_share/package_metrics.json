@@ -1,91 +1,507 @@
 {
  "note": "Measurements only, no verdict.",
- "created_at": "2026-12-31 09:24:23+0900",
+ "created_at": "2026-12-31 10:50:19+0900",
  "models": {
   "track_c_tee_standalone.glb": {
-   "source": "byte copy of deliverables/overfit_tee_web_share/overfit_tee_standalone.glb",
-   "size_bytes": 3861976,
-   "size_mb": 3.862,
-   "sha256": "3921140beec7cebb6ba55c328871ec2181e03fe57c5aba7bb480bcc6a4758f59",
+   "size_bytes": 2295744,
+   "size_mb": 2.296,
+   "sha256": "2ec8240bce6b9c2bf8dc99f23d877354edbebea7345385cfa3ef673a0a595627",
    "draco_required": true,
    "draco_primitives": "4/4",
-   "triangles": 39584,
+   "triangles": 44301,
    "bbox_center_mm": [
-    0.0005,
-    0.0035,
-    -0.0053
+    0,
+    0.0001,
+    0.0025
    ],
-   "bbox_center_offset_mm": 0.0064,
+   "bbox_center_offset_mm": 0.0025,
    "bbox_size_m": [
-    0.6911,
-    0.6461,
-    0.3363
+    0.6506,
+    0.6474,
+    0.3871
    ],
    "nan_or_inf_values": 0,
    "double_sided_all": true,
    "all_images_embedded": true,
+   "extensionsUsed": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_sheen",
+    "KHR_materials_specular",
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [
+    "KHR_draco_mesh_compression"
+   ],
+   "albedo_white_srgb_max": 0.8431,
+   "tile_border_step_over_p90_inner_step": {
+    "jersey_normal": [
+     0.221,
+     0.921
+    ],
+    "jersey_mr": [
+     0.374,
+     0.899
+    ],
+    "rib_normal": [
+     0.699,
+     0.959
+    ],
+    "rib_mr": [
+     0.776,
+     0.804
+    ]
+   },
    "images": [
     {
      "name": "tee_base_color",
+     "mime": "image/png",
+     "px": [
+      3072,
+      3072
+     ],
+     "bytes": 267850
+    },
+    {
+     "name": "tee_ao",
+     "mime": "image/png",
      "px": [
       2048,
       2048
      ],
-     "mime": "image/png"
+     "bytes": 348071
     },
     {
-     "name": "tee_orm",
+     "name": "tee_ao_inside",
+     "mime": "image/png",
      "px": [
       2048,
       2048
      ],
-     "mime": "image/jpeg"
+     "bytes": 539124
     },
     {
-     "name": "tee_jersey_normal",
+     "name": "tee_sheen",
+     "mime": "image/png",
      "px": [
       2048,
       2048
      ],
-     "mime": "image/jpeg"
+     "bytes": 89426
     },
     {
-     "name": "tee_rib_normal",
+     "name": "jersey_normal",
+     "mime": "image/png",
      "px": [
       512,
       512
      ],
-     "mime": "image/jpeg"
+     "bytes": 367498
     },
     {
-     "name": "tee_sheen",
+     "name": "jersey_mr",
+     "mime": "image/png",
      "px": [
-      1024,
-      1024
+      512,
+      512
      ],
-     "mime": "image/jpeg"
+     "bytes": 66080
     },
     {
-     "name": "tee_inside_orm",
+     "name": "rib_normal",
+     "mime": "image/png",
      "px": [
-      1024,
-      1024
+      512,
+      512
      ],
-     "mime": "image/jpeg"
+     "bytes": 354682
+    },
+    {
+     "name": "rib_mr",
+     "mime": "image/png",
+     "px": [
+      512,
+      512
+     ],
+     "bytes": 51310
     }
    ],
-   "albedo_white_srgb_max": 0.8588,
-   "albedo_read_from": "deliverables/overfit_tee_web_share/standalone_metrics.json",
+   "materials": [
+    {
+     "name": "tee_jersey",
+     "baseColorTexture": {
+      "texture": "tee_base_color",
+      "px": [
+       3072,
+       3072
+      ],
+      "mime": "image/png",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0
+     },
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughness_min_median_max": [
+      0.863,
+      0.902,
+      0.937
+     ],
+     "normalTexture": {
+      "texture": "jersey_normal",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       72,
+       72
+      ],
+      "texCoord": 1,
+      "scale": 1.35
+     },
+     "metallicRoughnessTexture": {
+      "texture": "jersey_mr",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       72,
+       72
+      ],
+      "texCoord": 1
+     },
+     "occlusionTexture": {
+      "texture": "tee_ao",
+      "px": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0,
+      "strength": 0.88
+     },
+     "sheenColorFactor": [
+      0.38,
+      0.38,
+      0.375
+     ],
+     "sheenRoughnessFactor": 0.8
+    },
+    {
+     "name": "tee_rib",
+     "baseColorTexture": {
+      "texture": "tee_base_color",
+      "px": [
+       3072,
+       3072
+      ],
+      "mime": "image/png",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0
+     },
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughness_min_median_max": [
+      0.863,
+      0.898,
+      0.937
+     ],
+     "normalTexture": {
+      "texture": "rib_normal",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       70,
+       70
+      ],
+      "texCoord": 1
+     },
+     "metallicRoughnessTexture": {
+      "texture": "rib_mr",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       70,
+       70
+      ],
+      "texCoord": 1
+     },
+     "occlusionTexture": {
+      "texture": "tee_ao",
+      "px": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0,
+      "strength": 0.88
+     },
+     "sheenColorFactor": [
+      0.38,
+      0.38,
+      0.375
+     ],
+     "sheenRoughnessFactor": 0.8
+    },
+    {
+     "name": "tee_jersey_inside",
+     "baseColorTexture": null,
+     "baseColorFactor": [
+      0.4821,
+      0.4783,
+      0.4706,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughness_min_median_max": [
+      0.863,
+      0.902,
+      0.937
+     ],
+     "normalTexture": {
+      "texture": "jersey_normal",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       72,
+       72
+      ],
+      "texCoord": 1,
+      "scale": 0.9
+     },
+     "metallicRoughnessTexture": {
+      "texture": "jersey_mr",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       72,
+       72
+      ],
+      "texCoord": 1
+     },
+     "occlusionTexture": {
+      "texture": "tee_ao_inside",
+      "px": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0,
+      "strength": 0.85
+     },
+     "sheenColorFactor": [
+      0.12,
+      0.12,
+      0.12
+     ],
+     "sheenRoughnessFactor": 0.8
+    },
+    {
+     "name": "tee_rib_inside",
+     "baseColorTexture": null,
+     "baseColorFactor": [
+      0.4821,
+      0.4783,
+      0.4706,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughness_min_median_max": [
+      0.863,
+      0.898,
+      0.937
+     ],
+     "normalTexture": {
+      "texture": "rib_normal",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       70,
+       70
+      ],
+      "texCoord": 1,
+      "scale": 0.9
+     },
+     "metallicRoughnessTexture": {
+      "texture": "rib_mr",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       70,
+       70
+      ],
+      "texCoord": 1
+     },
+     "occlusionTexture": {
+      "texture": "tee_ao_inside",
+      "px": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0,
+      "strength": 0.85
+     },
+     "sheenColorFactor": [
+      0.12,
+      0.12,
+      0.12
+     ],
+     "sheenRoughnessFactor": 0.8
+    }
+   ],
    "rendered_clipped_white_pct": {
+    "front": 0,
+    "left45": 0,
+    "side": 0,
+    "back": 0,
+    "lettering": 0,
+    "macro_lettering": 0,
+    "macro_back": 0,
+    "weave_script": 0,
+    "weave_back": 0
+   },
+   "rendered_clipped_white_pct_page_views": {
     "front": 0,
     "left45": 0,
     "back": 0,
     "lettering": 0
    },
-   "brightest_min_channel_0_255": 226
+   "brightest_min_channel_0_255": 243,
+   "penetration": {
+    "shipped_glb:skin_vs_tee": {
+     "clipping_pct": 0.0,
+     "penetrating_vertices": 0,
+     "coverage_band_vertices": 6313,
+     "max_penetration_mm": 0.0
+    },
+    "control:cloth_shrunk_to_93_pct": {
+     "clipping_pct": 22.7584,
+     "penetrating_vertices": 1429,
+     "coverage_band_vertices": 6279,
+     "max_penetration_mm": 12.0
+    },
+    "triangles": {
+     "tee": 44301
+    }
+   },
+   "build": {
+    "state": "tee_j",
+    "underarm_fairing": {
+     "rounds": 160,
+     "vertices_moved_over_0_5_mm_pct": 5.39,
+     "moved_mm_p95_max": [
+      1.6,
+      3.82
+     ],
+     "weight_zero_pct": 75.8
+    },
+    "clearance_sim": {
+     "min_before_after_mm": [
+      [
+       3.405,
+       3.405
+      ]
+     ],
+     "rounds": 0
+    },
+    "clearance_web": {
+     "min_before_after_mm": [
+      [
+       3.46,
+       3.46
+      ]
+     ],
+     "rounds": 0
+    },
+    "inner_face_behind_outer": {
+     "rounds": 25,
+     "inner_triangles_dropped": 179,
+     "highest_sample_mm_first_last": [
+      3.822,
+      3.95
+     ]
+    },
+    "ao_p1_p5_p50": [
+     0.315,
+     0.688,
+     0.994
+    ],
+    "base_max": 0.845,
+    "export_sec": 10.6,
+    "shift_gltf_m": [
+     0.00034699225081408214,
+     -1.084108690236661,
+     -0.05245253042741685
+    ],
+    "triangles": {
+     "tee": 44301
+    },
+    "image_bytes": {
+     "tee_base_color": 267850,
+     "tee_ao": 348071,
+     "tee_ao_inside": 539124,
+     "tee_sheen": 89426,
+     "jersey_normal": 367498,
+     "jersey_mr": 66080,
+     "rib_normal": 354682,
+     "rib_mr": 51310
+    }
+   }
   },
   "track_a_tee_standalone_baseline.glb": {
-   "source": "outputs/overfit_tee/track_a/final_glbs/track_a_mode2.glb, positions translated, Draco encoded again",
    "size_bytes": 2636064,
    "size_mb": 2.636,
    "sha256": "a69ca22914eaa1a922a585fdc9852e343f6993ca53acb446337e1fdf9349b286",
@@ -106,41 +522,145 @@
    "nan_or_inf_values": 0,
    "double_sided_all": true,
    "all_images_embedded": true,
+   "extensionsUsed": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_sheen",
+    "KHR_materials_specular"
+   ],
+   "extensionsRequired": [
+    "KHR_draco_mesh_compression"
+   ],
+   "albedo_white_srgb_max": 0.8588,
+   "tile_border_step_over_p90_inner_step": {
+    "tee_jersey_normal": [
+     0.943,
+     1.093
+    ]
+   },
    "images": [
     {
      "name": "tee_base_color",
+     "mime": "image/png",
      "px": [
       3584,
       2560
      ],
-     "mime": "image/png"
+     "bytes": 2060770
     },
     {
      "name": "tee_orm",
+     "mime": "image/jpeg",
      "px": [
       1792,
       1280
      ],
-     "mime": "image/jpeg"
+     "bytes": 348831
     },
     {
      "name": "tee_jersey_normal",
+     "mime": "image/jpeg",
      "px": [
       512,
       512
      ],
-     "mime": "image/jpeg"
+     "bytes": 150453
     }
    ],
-   "albedo_white_srgb_max": 0.8588,
-   "albedo_read_from": "outputs/overfit_tee/track_a/mode2/metrics.json",
+   "materials": [
+    {
+     "name": "track_a_mode2_jersey",
+     "baseColorTexture": {
+      "texture": "tee_base_color",
+      "px": [
+       3584,
+       2560
+      ],
+      "mime": "image/png",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0
+     },
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughness_min_median_max": [
+      0.78,
+      0.839,
+      0.898
+     ],
+     "normalTexture": {
+      "texture": "tee_jersey_normal",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/jpeg",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 1
+     },
+     "metallicRoughnessTexture": {
+      "texture": "tee_orm",
+      "px": [
+       1792,
+       1280
+      ],
+      "mime": "image/jpeg",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0
+     },
+     "occlusionTexture": {
+      "texture": "tee_orm",
+      "px": [
+       1792,
+       1280
+      ],
+      "mime": "image/jpeg",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0
+     },
+     "sheenColorFactor": [
+      0.3,
+      0.3,
+      0.3
+     ],
+     "sheenRoughnessFactor": 0.65
+    }
+   ],
    "rendered_clipped_white_pct": {
+    "front": 0,
+    "left45": 0,
+    "side": 0,
+    "back": 0,
+    "lettering": 0,
+    "macro_lettering": 0,
+    "macro_back": 0,
+    "weave_script": 0,
+    "weave_back": 0
+   },
+   "rendered_clipped_white_pct_page_views": {
     "front": 0,
     "left45": 0,
     "back": 0,
     "lettering": 0
    },
-   "brightest_min_channel_0_255": 225,
+   "brightest_min_channel_0_255": 243,
+   "sha256_before": "a69ca22914eaa1a922a585fdc9852e343f6993ca53acb446337e1fdf9349b286",
+   "unchanged": true,
    "recentring": {
     "source_center_m": [
      0.005051285028457642,
@@ -178,148 +698,1320 @@
    }
   },
   "track_c_3layer_standalone.glb": {
-   "source": "byte copy of deliverables/multi_layer_web_share/outfit_3layer_combined.glb",
-   "size_bytes": 7473316,
-   "size_mb": 7.473,
-   "sha256": "d32094383574a88cc72d3286da14ed61cde077fa6dea15d9001238eeb1f3972f",
+   "size_bytes": 4687052,
+   "size_mb": 4.687,
+   "sha256": "0eb8044d58539dba51e9705d76c595a8119a39caca1d898b902cbacab8ac0e99",
    "draco_required": true,
-   "draco_primitives": "6/6",
-   "triangles": 70896,
+   "draco_primitives": "11/11",
+   "triangles": 230140,
    "bbox_center_mm": [
     0,
     0,
-    0
+    0.0008
    ],
-   "bbox_center_offset_mm": 0,
+   "bbox_center_offset_mm": 0.0008,
    "bbox_size_m": [
-    0.9659,
-    1.3779,
-    0.3291
+    0.9645,
+    1.3933,
+    0.3308
    ],
    "nan_or_inf_values": 0,
    "double_sided_all": true,
    "all_images_embedded": true,
+   "extensionsUsed": [
+    "KHR_draco_mesh_compression",
+    "KHR_materials_sheen",
+    "KHR_materials_specular",
+    "KHR_texture_transform"
+   ],
+   "extensionsRequired": [
+    "KHR_draco_mesh_compression"
+   ],
+   "albedo_white_srgb_max": 0.8431,
+   "tile_border_step_over_p90_inner_step": {
+    "jersey_normal": [
+     0.221,
+     0.921
+    ],
+    "jersey_mr": [
+     0.374,
+     0.899
+    ],
+    "rib_normal": [
+     0.699,
+     0.959
+    ],
+    "rib_mr": [
+     0.776,
+     0.804
+    ],
+    "twill_trouser_normal": [
+     0.499,
+     0.491
+    ],
+    "twill_trouser_mr": [
+     0.504,
+     0.482
+    ],
+    "twill_blazer_normal": [
+     0.5,
+     0.515
+    ],
+    "twill_blazer_mr": [
+     0.483,
+     0.588
+    ]
+   },
    "images": [
     {
-     "name": "ml_top_base",
+     "name": "tee_ao",
+     "mime": "image/jpeg",
      "px": [
       2048,
       2048
      ],
-     "mime": "image/jpeg"
+     "bytes": 228389
     },
     {
-     "name": "ml_top_orm",
-     "px": [
-      2048,
-      2048
-     ],
-     "mime": "image/jpeg"
-    },
-    {
-     "name": "ml_top_normal_cloth",
+     "name": "tee_ao_inside",
+     "mime": "image/jpeg",
      "px": [
       1024,
       1024
      ],
-     "mime": "image/jpeg"
+     "bytes": 66505
     },
     {
-     "name": "ml_top_normal_rib",
+     "name": "trousers_ao",
+     "mime": "image/jpeg",
+     "px": [
+      2048,
+      2048
+     ],
+     "bytes": 201531
+    },
+    {
+     "name": "trousers_ao_inside",
+     "mime": "image/jpeg",
+     "px": [
+      1024,
+      1024
+     ],
+     "bytes": 55858
+    },
+    {
+     "name": "blazer_ao",
+     "mime": "image/jpeg",
+     "px": [
+      2048,
+      2048
+     ],
+     "bytes": 100780
+    },
+    {
+     "name": "blazer_ao_inside",
+     "mime": "image/jpeg",
+     "px": [
+      1024,
+      1024
+     ],
+     "bytes": 34086
+    },
+    {
+     "name": "trousers_details_ao",
+     "mime": "image/jpeg",
+     "px": [
+      1024,
+      1024
+     ],
+     "bytes": 33832
+    },
+    {
+     "name": "blazer_details_ao",
+     "mime": "image/jpeg",
+     "px": [
+      1024,
+      1024
+     ],
+     "bytes": 46845
+    },
+    {
+     "name": "tee_base_color",
+     "mime": "image/png",
+     "px": [
+      2048,
+      2048
+     ],
+     "bytes": 149426
+    },
+    {
+     "name": "tee_sheen",
+     "mime": "image/jpeg",
+     "px": [
+      1024,
+      1024
+     ],
+     "bytes": 25296
+    },
+    {
+     "name": "trousers_base_color",
+     "mime": "image/jpeg",
+     "px": [
+      2048,
+      2048
+     ],
+     "bytes": 506020
+    },
+    {
+     "name": "blazer_base_color",
+     "mime": "image/png",
+     "px": [
+      2048,
+      2048
+     ],
+     "bytes": 315765
+    },
+    {
+     "name": "jersey_normal",
+     "mime": "image/png",
      "px": [
       512,
       512
      ],
-     "mime": "image/jpeg"
+     "bytes": 367498
     },
     {
-     "name": "ml_top_sheen",
+     "name": "jersey_mr",
+     "mime": "image/png",
      "px": [
-      1024,
-      1024
+      512,
+      512
      ],
-     "mime": "image/jpeg"
+     "bytes": 66080
     },
     {
-     "name": "ml_bottom_base",
+     "name": "rib_normal",
+     "mime": "image/png",
      "px": [
-      2048,
-      2048
+      512,
+      512
      ],
-     "mime": "image/jpeg"
+     "bytes": 354682
     },
     {
-     "name": "ml_bottom_orm",
+     "name": "rib_mr",
+     "mime": "image/png",
      "px": [
-      2048,
-      2048
+      512,
+      512
      ],
-     "mime": "image/jpeg"
+     "bytes": 51310
     },
     {
-     "name": "ml_bottom_normal_cloth",
+     "name": "twill_trouser_normal",
+     "mime": "image/png",
      "px": [
-      1024,
-      1024
+      512,
+      512
      ],
-     "mime": "image/jpeg"
+     "bytes": 483259
     },
     {
-     "name": "ml_jacket_base",
+     "name": "twill_trouser_mr",
+     "mime": "image/png",
      "px": [
-      2048,
-      2048
+      512,
+      512
      ],
-     "mime": "image/jpeg"
+     "bytes": 95225
     },
     {
-     "name": "ml_jacket_orm",
+     "name": "twill_blazer_normal",
+     "mime": "image/png",
      "px": [
-      2048,
-      2048
+      512,
+      512
      ],
-     "mime": "image/jpeg"
+     "bytes": 475500
     },
     {
-     "name": "ml_jacket_normal_cloth",
+     "name": "twill_blazer_mr",
+     "mime": "image/png",
      "px": [
-      1024,
-      1024
+      512,
+      512
      ],
-     "mime": "image/jpeg"
-    },
-    {
-     "name": "ml_jacket_normal_lining",
-     "px": [
-      8,
-      8
-     ],
-     "mime": "image/png"
-    },
-    {
-     "name": "ml_jacket_normal_horn",
-     "px": [
-      8,
-      8
-     ],
-     "mime": "image/png"
+     "bytes": 90367
     }
    ],
-   "albedo_white_srgb_max": 0.8667,
-   "albedo_read_from": "deliverables/multi_layer_web_share/package_metrics.json",
+   "materials": [
+    {
+     "name": "tee_jersey",
+     "baseColorTexture": {
+      "texture": "tee_base_color",
+      "px": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0
+     },
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughness_min_median_max": [
+      0.863,
+      0.902,
+      0.937
+     ],
+     "normalTexture": {
+      "texture": "jersey_normal",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       72,
+       72
+      ],
+      "texCoord": 1,
+      "scale": 1.35
+     },
+     "metallicRoughnessTexture": {
+      "texture": "jersey_mr",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       72,
+       72
+      ],
+      "texCoord": 1
+     },
+     "occlusionTexture": {
+      "texture": "tee_ao",
+      "px": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0,
+      "strength": 0.88
+     },
+     "sheenColorFactor": [
+      0.38,
+      0.38,
+      0.375
+     ],
+     "sheenRoughnessFactor": 0.8
+    },
+    {
+     "name": "tee_rib",
+     "baseColorTexture": {
+      "texture": "tee_base_color",
+      "px": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0
+     },
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughness_min_median_max": [
+      0.863,
+      0.898,
+      0.937
+     ],
+     "normalTexture": {
+      "texture": "rib_normal",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       70,
+       70
+      ],
+      "texCoord": 1
+     },
+     "metallicRoughnessTexture": {
+      "texture": "rib_mr",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       70,
+       70
+      ],
+      "texCoord": 1
+     },
+     "occlusionTexture": {
+      "texture": "tee_ao",
+      "px": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0,
+      "strength": 0.88
+     },
+     "sheenColorFactor": [
+      0.38,
+      0.38,
+      0.375
+     ],
+     "sheenRoughnessFactor": 0.8
+    },
+    {
+     "name": "tee_inside",
+     "baseColorTexture": null,
+     "baseColorFactor": [
+      0.4821,
+      0.4783,
+      0.4706,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughness_min_median_max": [
+      0.863,
+      0.902,
+      0.937
+     ],
+     "normalTexture": {
+      "texture": "jersey_normal",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       72,
+       72
+      ],
+      "texCoord": 1,
+      "scale": 0.9
+     },
+     "metallicRoughnessTexture": {
+      "texture": "jersey_mr",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       72,
+       72
+      ],
+      "texCoord": 1
+     },
+     "occlusionTexture": {
+      "texture": "tee_ao_inside",
+      "px": [
+       1024,
+       1024
+      ],
+      "mime": "image/jpeg",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0,
+      "strength": 0.85
+     },
+     "sheenColorFactor": [
+      0.12,
+      0.12,
+      0.12
+     ],
+     "sheenRoughnessFactor": 0.8
+    },
+    {
+     "name": "trousers_twill",
+     "baseColorTexture": {
+      "texture": "trousers_base_color",
+      "px": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0
+     },
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughness_min_median_max": [
+      0.804,
+      0.851,
+      0.898
+     ],
+     "normalTexture": {
+      "texture": "twill_trouser_normal",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       76,
+       76
+      ],
+      "texCoord": 1,
+      "scale": 1.15
+     },
+     "metallicRoughnessTexture": {
+      "texture": "twill_trouser_mr",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       76,
+       76
+      ],
+      "texCoord": 1
+     },
+     "occlusionTexture": {
+      "texture": "trousers_ao",
+      "px": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0,
+      "strength": 0.86
+     },
+     "sheenColorFactor": [
+      0.28,
+      0.284,
+      0.292
+     ],
+     "sheenRoughnessFactor": 0.8
+    },
+    {
+     "name": "trousers_details",
+     "baseColorTexture": null,
+     "baseColorFactor": [
+      0.0271,
+      0.0278,
+      0.0295,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughness_min_median_max": [
+      0.804,
+      0.851,
+      0.898
+     ],
+     "normalTexture": {
+      "texture": "twill_trouser_normal",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       76,
+       76
+      ],
+      "texCoord": 1,
+      "scale": 1.15
+     },
+     "metallicRoughnessTexture": {
+      "texture": "twill_trouser_mr",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       76,
+       76
+      ],
+      "texCoord": 1
+     },
+     "occlusionTexture": {
+      "texture": "trousers_details_ao",
+      "px": [
+       1024,
+       1024
+      ],
+      "mime": "image/jpeg",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0,
+      "strength": 0.86
+     },
+     "sheenColorFactor": [
+      0.28,
+      0.284,
+      0.292
+     ],
+     "sheenRoughnessFactor": 0.8
+    },
+    {
+     "name": "trousers_horn",
+     "baseColorTexture": null,
+     "baseColorFactor": [
+      0.055,
+      0.052,
+      0.05,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughness_min_median_max": [
+      0.25,
+      0.25,
+      0.25
+     ],
+     "normalTexture": null,
+     "metallicRoughnessTexture": null,
+     "occlusionTexture": {
+      "texture": "trousers_details_ao",
+      "px": [
+       1024,
+       1024
+      ],
+      "mime": "image/jpeg",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0,
+      "strength": 0.9
+     },
+     "sheenColorFactor": null,
+     "sheenRoughnessFactor": null
+    },
+    {
+     "name": "blazer_twill",
+     "baseColorTexture": {
+      "texture": "blazer_base_color",
+      "px": [
+       2048,
+       2048
+      ],
+      "mime": "image/png",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0
+     },
+     "baseColorFactor": [
+      1,
+      1,
+      1,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughness_min_median_max": [
+      0.804,
+      0.851,
+      0.898
+     ],
+     "normalTexture": {
+      "texture": "twill_blazer_normal",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       68,
+       68
+      ],
+      "texCoord": 1,
+      "scale": 1.15
+     },
+     "metallicRoughnessTexture": {
+      "texture": "twill_blazer_mr",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       68,
+       68
+      ],
+      "texCoord": 1
+     },
+     "occlusionTexture": {
+      "texture": "blazer_ao",
+      "px": [
+       2048,
+       2048
+      ],
+      "mime": "image/jpeg",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0,
+      "strength": 0.85
+     },
+     "sheenColorFactor": [
+      0.38,
+      0.31,
+      0.28
+     ],
+     "sheenRoughnessFactor": 0.8
+    },
+    {
+     "name": "blazer_details",
+     "baseColorTexture": null,
+     "baseColorFactor": [
+      0.2818,
+      0.141,
+      0.0699,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughness_min_median_max": [
+      0.804,
+      0.851,
+      0.898
+     ],
+     "normalTexture": {
+      "texture": "twill_blazer_normal",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       68,
+       68
+      ],
+      "texCoord": 1,
+      "scale": 1.15
+     },
+     "metallicRoughnessTexture": {
+      "texture": "twill_blazer_mr",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       68,
+       68
+      ],
+      "texCoord": 1
+     },
+     "occlusionTexture": {
+      "texture": "blazer_details_ao",
+      "px": [
+       1024,
+       1024
+      ],
+      "mime": "image/jpeg",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0,
+      "strength": 0.85
+     },
+     "sheenColorFactor": [
+      0.38,
+      0.31,
+      0.28
+     ],
+     "sheenRoughnessFactor": 0.8
+    },
+    {
+     "name": "blazer_horn",
+     "baseColorTexture": null,
+     "baseColorFactor": [
+      0.115,
+      0.062,
+      0.034,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughness_min_median_max": [
+      0.25,
+      0.25,
+      0.25
+     ],
+     "normalTexture": null,
+     "metallicRoughnessTexture": null,
+     "occlusionTexture": {
+      "texture": "blazer_details_ao",
+      "px": [
+       1024,
+       1024
+      ],
+      "mime": "image/jpeg",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0,
+      "strength": 0.9
+     },
+     "sheenColorFactor": null,
+     "sheenRoughnessFactor": null
+    },
+    {
+     "name": "trousers_inside",
+     "baseColorTexture": null,
+     "baseColorFactor": [
+      0.019,
+      0.0195,
+      0.0206,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughness_min_median_max": [
+      0.804,
+      0.851,
+      0.898
+     ],
+     "normalTexture": {
+      "texture": "twill_trouser_normal",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       76,
+       76
+      ],
+      "texCoord": 1,
+      "scale": 0.8
+     },
+     "metallicRoughnessTexture": {
+      "texture": "twill_trouser_mr",
+      "px": [
+       512,
+       512
+      ],
+      "mime": "image/png",
+      "repeat": [
+       76,
+       76
+      ],
+      "texCoord": 1
+     },
+     "occlusionTexture": {
+      "texture": "trousers_ao_inside",
+      "px": [
+       1024,
+       1024
+      ],
+      "mime": "image/jpeg",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0,
+      "strength": 0.85
+     },
+     "sheenColorFactor": [
+      0.1,
+      0.1,
+      0.1
+     ],
+     "sheenRoughnessFactor": 0.8
+    },
+    {
+     "name": "blazer_lining",
+     "baseColorTexture": null,
+     "baseColorFactor": [
+      0.3594,
+      0.2577,
+      0.1902,
+      1
+     ],
+     "metallicFactor": 0,
+     "roughness_min_median_max": [
+      0.38,
+      0.38,
+      0.38
+     ],
+     "normalTexture": null,
+     "metallicRoughnessTexture": null,
+     "occlusionTexture": {
+      "texture": "blazer_ao_inside",
+      "px": [
+       1024,
+       1024
+      ],
+      "mime": "image/jpeg",
+      "repeat": [
+       1,
+       1
+      ],
+      "texCoord": 0,
+      "strength": 0.85
+     },
+     "sheenColorFactor": [
+      0,
+      0,
+      0
+     ],
+     "sheenRoughnessFactor": 0.8
+    }
+   ],
    "rendered_clipped_white_pct": {
+    "front": 0,
+    "left45": 0,
+    "side": 0,
+    "back": 0,
+    "lettering": 0,
+    "macro_lapel": 0,
+    "macro_welt": 0,
+    "right45": 0,
+    "macro_pocket": 0,
+    "macro_pleats": 0,
+    "macro_twill": 0,
+    "macro_sleeve": 0,
+    "weave_trousers": 0,
+    "weave_waist": 0,
+    "weave_flap": 0,
+    "weave_lapel": 0
+   },
+   "rendered_clipped_white_pct_page_views": {
     "front": 0,
     "left45": 0,
     "back": 0,
     "lettering": 0
    },
-   "brightest_min_channel_0_255": 226
+   "brightest_min_channel_0_255": 242,
+   "penetration": {
+    "shipped_glb:skin_vs_tee": {
+     "clipping_pct": 0.0,
+     "penetrating_vertices": 0,
+     "coverage_band_vertices": 6379,
+     "max_penetration_mm": 0.0
+    },
+    "shipped_glb:skin_vs_trousers": {
+     "clipping_pct": 0.0,
+     "penetrating_vertices": 0,
+     "coverage_band_vertices": 5095,
+     "max_penetration_mm": 0.0
+    },
+    "shipped_glb:skin_vs_blazer": {
+     "clipping_pct": 0.0,
+     "penetrating_vertices": 0,
+     "coverage_band_vertices": 7484,
+     "max_penetration_mm": 0.0
+    },
+    "shipped_glb:tee_under_trousers": {
+     "penetration_pct": 0.0,
+     "over_waistband_rim_pct": 0.3558,
+     "covered_samples": 20797,
+     "penetrating_samples": 0,
+     "max_depth_mm": 0.0,
+     "intersecting_triangles": 4,
+     "gap_mm_p1_p50": [
+      3.61,
+      10.83
+     ],
+     "penetrating_centre": null
+    },
+    "shipped_glb:tee_under_blazer": {
+     "penetration_pct": 0.0,
+     "over_waistband_rim_pct": 0.0,
+     "covered_samples": 114238,
+     "penetrating_samples": 0,
+     "max_depth_mm": 0.0,
+     "intersecting_triangles": 0,
+     "gap_mm_p1_p50": [
+      4.4,
+      26.83
+     ],
+     "penetrating_centre": null
+    },
+    "shipped_glb:trousers_under_blazer": {
+     "penetration_pct": 0.0,
+     "over_waistband_rim_pct": 0.0,
+     "covered_samples": 23133,
+     "penetrating_samples": 0,
+     "max_depth_mm": 0.0,
+     "intersecting_triangles": 0,
+     "gap_mm_p1_p50": [
+      3.79,
+      26.1
+     ],
+     "penetrating_centre": null
+    },
+    "complete_dense:skin_vs_tee": {
+     "clipping_pct": 0.0,
+     "penetrating_vertices": 0,
+     "coverage_band_vertices": 6396,
+     "max_penetration_mm": 0.0
+    },
+    "complete_dense:skin_vs_trousers": {
+     "clipping_pct": 0.0,
+     "penetrating_vertices": 0,
+     "coverage_band_vertices": 5422,
+     "max_penetration_mm": 0.0
+    },
+    "complete_dense:skin_vs_blazer": {
+     "clipping_pct": 0.0,
+     "penetrating_vertices": 0,
+     "coverage_band_vertices": 7398,
+     "max_penetration_mm": 0.0
+    },
+    "complete_dense:tee_under_trousers": {
+     "penetration_pct": 0.0075,
+     "over_waistband_rim_pct": 0.6228,
+     "covered_samples": 40140,
+     "penetrating_samples": 3,
+     "max_depth_mm": 0.7,
+     "intersecting_triangles": 16,
+     "gap_mm_p1_p50": [
+      3.32,
+      10.79
+     ],
+     "penetrating_centre": [
+      -0.086,
+      0.079,
+      1.032
+     ]
+    },
+    "complete_dense:tee_under_blazer": {
+     "penetration_pct": 0.0,
+     "over_waistband_rim_pct": 0.0,
+     "covered_samples": 118605,
+     "penetrating_samples": 0,
+     "max_depth_mm": 0.0,
+     "intersecting_triangles": 0,
+     "gap_mm_p1_p50": [
+      4.15,
+      29.82
+     ],
+     "penetrating_centre": null
+    },
+    "complete_dense:trousers_under_blazer": {
+     "penetration_pct": 0.0,
+     "over_waistband_rim_pct": 0.0,
+     "covered_samples": 34653,
+     "penetrating_samples": 0,
+     "max_depth_mm": 0.0,
+     "intersecting_triangles": 0,
+     "gap_mm_p1_p50": [
+      4.24,
+      31.87
+     ],
+     "penetrating_centre": null
+    },
+    "control:cloth_shrunk_to_93_pct": {
+     "clipping_pct": 32.2383,
+     "penetrating_vertices": 2051,
+     "coverage_band_vertices": 6362,
+     "max_penetration_mm": 13.0
+    },
+    "control:tee_pushed_12mm_out_under_blazer": {
+     "penetration_pct": 14.5321,
+     "over_waistband_rim_pct": 0.0,
+     "covered_samples": 37462,
+     "penetrating_samples": 5444,
+     "max_depth_mm": 7.96,
+     "intersecting_triangles": 4665,
+     "gap_mm_p1_p50": [
+      0.47,
+      31.55
+     ],
+     "penetrating_centre": [
+      -0.011,
+      0.04,
+      1.25
+     ]
+    },
+    "triangles": {
+     "tee": 60035,
+     "trousers": 81765,
+     "blazer": 88340
+    }
+   },
+   "build": {
+    "tee_ao_p1_p5_p50": [
+     0.12,
+     0.12,
+     0.274
+    ],
+    "trousers_ao_p1_p5_p50": [
+     0.28,
+     0.28,
+     0.986
+    ],
+    "blazer_ao_p1_p5_p50": [
+     0.28,
+     0.28,
+     1.0
+    ],
+    "tee_base_max": 0.845,
+    "tee_inner": {
+     "rounds": 25,
+     "inner_triangles_dropped": 217,
+     "highest_sample_mm_first_last": [
+      2.621,
+      3.237
+     ]
+    },
+    "tee_triangles_all_seen": [
+     103559,
+     60035
+    ],
+    "trousers_inner": {
+     "rounds": 25,
+     "inner_triangles_dropped": 115,
+     "highest_sample_mm_first_last": [
+      2.194,
+      2.219
+     ]
+    },
+    "trousers_triangles_all_seen": [
+     91465,
+     81823
+    ],
+    "blazer_inner": {
+     "rounds": 25,
+     "inner_triangles_dropped": 165,
+     "highest_sample_mm_first_last": [
+      3.39,
+      3.385
+     ]
+    },
+    "blazer_triangles_all_seen": [
+     89835,
+     88580
+    ],
+    "export_sec": 23.3,
+    "details_px_per_mm": {
+     "trousers": 4.0,
+     "blazer": 1.45
+    },
+    "shift_gltf_m": [
+     0.00045120154543468183,
+     -0.7377300229628342,
+     -0.014841158694765877
+    ],
+    "triangles": {
+     "tee": 60035,
+     "trousers": 81765,
+     "blazer": 88340
+    },
+    "image_bytes": {
+     "tee_ao": 228389,
+     "tee_ao_inside": 66505,
+     "trousers_ao": 201531,
+     "trousers_ao_inside": 55858,
+     "blazer_ao": 100780,
+     "blazer_ao_inside": 34086,
+     "trousers_details_ao": 33832,
+     "blazer_details_ao": 46845,
+     "tee_base_color": 149426,
+     "tee_sheen": 25296,
+     "trousers_base_color": 506020,
+     "blazer_base_color": 315765,
+     "jersey_normal": 367498,
+     "jersey_mr": 66080,
+     "rib_normal": 354682,
+     "rib_mr": 51310,
+     "twill_trouser_normal": 483259,
+     "twill_trouser_mr": 95225,
+     "twill_blazer_normal": 475500,
+     "twill_blazer_mr": 90367
+    }
+   }
   }
  },
  "default_model": "./track_c_tee_standalone.glb",
  "track_a_baseline_files": {
   "files_checked": 10,
   "changed": []
+ },
+ "lighting": {
+  "px": [
+   768,
+   384
+  ],
+  "bytes": 344840,
+  "white_point_K": 5600,
+  "neutral_rgb_ratio": [
+   0.9992,
+   1.0,
+   1.0013
+  ],
+  "key_azimuth_left_deg": 64.0,
+  "key_elevation_deg": 42.0,
+  "key_half_size_deg": [
+   17.0,
+   15.0
+  ],
+  "key_copies": "same key turned by 180 degrees for the back view",
+  "irradiance": {
+   "facing_key": 2.659,
+   "facing_viewer": 0.9656,
+   "facing_fill": 1.6106,
+   "key_alone_facing_key": 2.4187,
+   "fill_and_room_facing_fill": 0.364
+  },
+  "fill_over_key": 0.1505,
+  "file": "studio_raking.hdr",
+  "environment-image": "./studio_raking.hdr",
+  "tone-mapping": "aces",
+  "exposure": "0.92",
+  "shadow-intensity": "0.75"
+ },
+ "weave_tiles": {
+  "jersey": {
+   "px": 512,
+   "repeat_per_m": 72,
+   "tile_mm": 13.89,
+   "border_step_over_cut_tiles_normal": [
+    0.228,
+    0.156
+   ],
+   "border_step_over_cut_tiles_roughness": [
+    0.188,
+    0.141
+   ],
+   "tilt_deg_p50_p95": [
+    16.0,
+    38.0
+   ],
+   "roughness_min_mean_max": [
+    0.8627,
+    0.9014,
+    0.9373
+   ],
+   "bytes": [
+    367498,
+    66080
+   ]
+  },
+  "rib": {
+   "px": 512,
+   "repeat_per_m": 70,
+   "tile_mm": 14.29,
+   "border_step_over_cut_tiles_normal": [
+    0.122,
+    0.24
+   ],
+   "border_step_over_cut_tiles_roughness": [
+    0.05,
+    0.155
+   ],
+   "tilt_deg_p50_p95": [
+    20.5,
+    40.0
+   ],
+   "roughness_min_mean_max": [
+    0.8627,
+    0.8995,
+    0.9373
+   ],
+   "bytes": [
+    354682,
+    51310
+   ]
+  },
+  "twill_trouser": {
+   "px": 512,
+   "repeat_per_m": 76,
+   "tile_mm": 13.16,
+   "border_step_over_cut_tiles_normal": [
+    0.306,
+    0.302
+   ],
+   "border_step_over_cut_tiles_roughness": [
+    0.11,
+    0.104
+   ],
+   "tilt_deg_p50_p95": [
+    16.9,
+    36.0
+   ],
+   "roughness_min_mean_max": [
+    0.8039,
+    0.8501,
+    0.898
+   ],
+   "bytes": [
+    483259,
+    95225
+   ]
+  },
+  "twill_blazer": {
+   "px": 512,
+   "repeat_per_m": 68,
+   "tile_mm": 14.71,
+   "border_step_over_cut_tiles_normal": [
+    0.274,
+    0.281
+   ],
+   "border_step_over_cut_tiles_roughness": [
+    0.096,
+    0.118
+   ],
+   "tilt_deg_p50_p95": [
+    16.8,
+    36.0
+   ],
+   "roughness_min_mean_max": [
+    0.8039,
+    0.8503,
+    0.898
+   ],
+   "bytes": [
+    475500,
+    90367
+   ]
+  }
  },
  "page": {
   "webgl2": true,
@@ -330,38 +2022,25 @@
   "viewport_css_px": 900,
   "device_scale_factor": 2,
   "chrome_flags": "--headless=new --use-angle=metal --host-resolver-rules='MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'",
-  "timing_note": "local server; first model: from navigation start; switch: from the click until two frames after the load event, files already fetched by the page in the background",
   "first_model_ms": {
-   "median": 266.7,
-   "max": 293.1,
+   "median": 1859.9,
+   "max": 2726,
    "n": 3
-  },
-  "switch_first_ms": {
-   "track_a_tee_standalone_baseline.glb": {
-    "median": 149.5,
-    "max": 159.6,
-    "n": 3
-   },
-   "track_c_3layer_standalone.glb": {
-    "median": 215.1,
-    "max": 229.3,
-    "n": 3
-   }
   },
   "switch_again_ms": {
    "track_c_tee_standalone.glb": {
-    "median": 63.4,
-    "max": 66.5,
+    "median": 59.3,
+    "max": 109.6,
     "n": 12
    },
    "track_a_tee_standalone_baseline.glb": {
     "median": 59.9,
-    "max": 65.3,
+    "max": 73.5,
     "n": 12
    },
    "track_c_3layer_standalone.glb": {
-    "median": 61.1,
-    "max": 68.1,
+    "median": 92.2,
+    "max": 218.8,
     "n": 12
    }
   },
@@ -370,78 +2049,312 @@
   "reset_view_ok": true,
   "phone_390px_overflows": false
  },
- "cameras_theta_phi_radius_fov": {
-  "track_c_tee_standalone.glb:front": [
-   0,
-   84,
-   1.75,
-   30
+ "cameras": {
+  "tee_front": [
+   [
+    0,
+    84,
+    1.75,
+    30
+   ],
+   "0m 0m 0m"
   ],
-  "track_c_tee_standalone.glb:left45": [
-   -45,
-   84,
-   1.75,
-   30
+  "tee_left45": [
+   [
+    -45,
+    84,
+    1.75,
+    30
+   ],
+   "0m 0m 0m"
   ],
-  "track_c_tee_standalone.glb:back": [
-   180,
-   84,
-   1.75,
-   30
+  "tee_side": [
+   [
+    -90,
+    84,
+    1.75,
+    30
+   ],
+   "0m 0m 0m"
   ],
-  "track_c_tee_standalone.glb:lettering": [
-   0,
-   88,
-   1.05,
-   30
+  "tee_back": [
+   [
+    180,
+    84,
+    1.75,
+    30
+   ],
+   "0m 0m 0m"
   ],
-  "track_a_tee_standalone_baseline.glb:front": [
-   0,
-   84,
-   1.75,
-   30
+  "tee_lettering": [
+   [
+    0,
+    88,
+    1.05,
+    30
+   ],
+   "0m 0m 0m"
   ],
-  "track_a_tee_standalone_baseline.glb:left45": [
-   -45,
-   84,
-   1.75,
-   30
+  "tee_macro_lettering": [
+   [
+    -8,
+    88,
+    0.62,
+    14
+   ],
+   "0.02m 0.0m 0.12m"
   ],
-  "track_a_tee_standalone_baseline.glb:back": [
-   180,
-   84,
-   1.75,
-   30
+  "tee_macro_back": [
+   [
+    188,
+    86,
+    0.75,
+    20
+   ],
+   "0m 0.02m -0.1m"
   ],
-  "track_a_tee_standalone_baseline.glb:lettering": [
-   0,
-   88,
-   1.05,
-   30
+  "tee_weave_script": [
+   [
+    0,
+    88,
+    0.6,
+    6
+   ],
+   "0.03m 0.035m 0.12m"
   ],
-  "track_c_3layer_standalone.glb:front": [
-   0,
-   84,
-   3.2,
-   30
+  "tee_weave_back": [
+   [
+    180,
+    88,
+    0.6,
+    6
+   ],
+   "0.03m 0.0m -0.12m"
   ],
-  "track_c_3layer_standalone.glb:left45": [
-   -45,
-   84,
-   3.2,
-   30
+  "trackA_front": [
+   [
+    0,
+    84,
+    1.75,
+    30
+   ],
+   "0m 0m 0m"
   ],
-  "track_c_3layer_standalone.glb:back": [
-   180,
-   84,
-   3.2,
-   30
+  "trackA_left45": [
+   [
+    -45,
+    84,
+    1.75,
+    30
+   ],
+   "0m 0m 0m"
   ],
-  "track_c_3layer_standalone.glb:lettering": [
-   0,
-   88,
-   1.15,
-   30
+  "trackA_side": [
+   [
+    -90,
+    84,
+    1.75,
+    30
+   ],
+   "0m 0m 0m"
+  ],
+  "trackA_back": [
+   [
+    180,
+    84,
+    1.75,
+    30
+   ],
+   "0m 0m 0m"
+  ],
+  "trackA_lettering": [
+   [
+    0,
+    88,
+    1.05,
+    30
+   ],
+   "0m 0m 0m"
+  ],
+  "trackA_macro_lettering": [
+   [
+    -8,
+    88,
+    0.62,
+    14
+   ],
+   "0.02m 0.0m 0.12m"
+  ],
+  "trackA_macro_back": [
+   [
+    188,
+    86,
+    0.75,
+    20
+   ],
+   "0m 0.02m -0.1m"
+  ],
+  "trackA_weave_script": [
+   [
+    0,
+    88,
+    0.6,
+    6
+   ],
+   "0.03m 0.035m 0.12m"
+  ],
+  "trackA_weave_back": [
+   [
+    180,
+    88,
+    0.6,
+    6
+   ],
+   "0.03m 0.0m -0.12m"
+  ],
+  "outfit_front": [
+   [
+    0,
+    84,
+    3.2,
+    30
+   ],
+   "0m 0m 0m"
+  ],
+  "outfit_left45": [
+   [
+    -45,
+    84,
+    3.2,
+    30
+   ],
+   "0m 0m 0m"
+  ],
+  "outfit_side": [
+   [
+    -90,
+    84,
+    3.2,
+    30
+   ],
+   "0m 0m 0m"
+  ],
+  "outfit_back": [
+   [
+    180,
+    84,
+    3.2,
+    30
+   ],
+   "0m 0m 0m"
+  ],
+  "outfit_lettering": [
+   [
+    0,
+    88,
+    1.15,
+    30
+   ],
+   "0m 0.42m 0m"
+  ],
+  "outfit_macro_lapel": [
+   [
+    -18,
+    86,
+    1,
+    24
+   ],
+   "0.09m 0.42m 0.1m"
+  ],
+  "outfit_macro_welt": [
+   [
+    38,
+    84,
+    0.9,
+    22
+   ],
+   "0.15m 0.43m 0.06m"
+  ],
+  "outfit_right45": [
+   [
+    45,
+    84,
+    3.2,
+    30
+   ],
+   "0m 0m 0m"
+  ],
+  "outfit_macro_pocket": [
+   [
+    -24,
+    84,
+    0.9,
+    20
+   ],
+   "0.15m 0.17m 0.1m"
+  ],
+  "outfit_macro_pleats": [
+   [
+    -10,
+    86,
+    1,
+    24
+   ],
+   "0.02m 0.02m 0.1m"
+  ],
+  "outfit_macro_twill": [
+   [
+    -30,
+    88,
+    0.6,
+    12
+   ],
+   "0.13m -0.25m 0.1m"
+  ],
+  "outfit_macro_sleeve": [
+   [
+    -80,
+    84,
+    1,
+    26
+   ],
+   "0.25m 0.25m 0m"
+  ],
+  "outfit_weave_trousers": [
+   [
+    -10,
+    88,
+    0.6,
+    7
+   ],
+   "0.09m -0.3m 0.1m"
+  ],
+  "outfit_weave_waist": [
+   [
+    0,
+    86,
+    0.6,
+    10
+   ],
+   "0.055m 0.215m 0.13m"
+  ],
+  "outfit_weave_flap": [
+   [
+    -50,
+    86,
+    0.7,
+    9
+   ],
+   "-0.17m 0.14m 0.1m"
+  ],
+  "outfit_weave_lapel": [
+   [
+    25,
+    86,
+    0.7,
+    9
+   ],
+   "0.13m 0.47m 0.09m"
   ]
  },
  "external_requests": 0,
@@ -451,10 +2364,14 @@
  "http_errors": [],
  "failed_requests": [],
  "console_errors": 0,
- "console_messages": [],
+ "console_messages": [
+  "warning: RGBELoader has been deprecated. Please use HDRLoader instead.",
+  "warning: rAF timed out in updateSource"
+ ],
  "error_box_shown": false,
  "local_files_requested": [
   "/",
+  "/studio_raking.hdr",
   "/track_a_tee_standalone_baseline.glb",
   "/track_c_3layer_standalone.glb",
   "/track_c_tee_standalone.glb",

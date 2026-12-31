@@ -10,6 +10,7 @@ tmp/
 .cache/
 *.exr
 *.hdr
+!deliverables/track_c_web_share/studio_raking.hdr
 # Keep key final textures/reports/metrics; ignore bulky raw model checkpoints
 checkpoints/
 models/

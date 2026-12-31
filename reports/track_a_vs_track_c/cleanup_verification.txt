@@ -1,10 +1,10 @@
-=== 1. TERMINATE OWN TRACKC-COMPARE-BENCH PROCESSES ===
-No lingering /home/higgs/trackc-compare-bench processes found.
+=== 1. TERMINATE OWN TRACKC-POLISH-BENCH PROCESSES ===
+No lingering /home/higgs/trackc-polish-bench processes found.
 REMAINING_OWN_PROCESSES=0
-=== 2. SCOPED DELETION (trackc-compare-bench & gpu_trackc.lock ONLY) ===
-Deleted directory: /home/higgs/trackc-compare-bench
-Lock already absent: /tmp/gpu_trackc.lock
-trackc_compare_bench_deleted= True
+=== 2. SCOPED DELETION (trackc-polish-bench & gpu_trackc_polish.lock ONLY) ===
+Deleted directory: /home/higgs/trackc-polish-bench
+Deleted lock: /tmp/gpu_trackc_polish.lock
+trackc_polish_bench_deleted= True
 lock_deleted= True
 === 3. GPU & VRAM VERIFICATION ===
 OWN_GPU_PROCESS_COUNT=0
