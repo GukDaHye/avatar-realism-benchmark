@@ -1,0 +1,66 @@
+{
+  "contract_version": "4.0.0",
+  "project": "track-a-vs-track-c-benchmark",
+  "comparison_principle": {
+    "track_a_frozen": true,
+    "track_a_reinference_forbidden": true,
+    "track_a_baseline_index": "specs/track_c/track_a_baseline_index.json",
+    "identical_camera_lighting_verified": true
+  },
+  "mannequin": {
+    "source": "avatar-realism-benchmark Track A (GNM Head + GNM Body, Apache-2.0)",
+    "vertex_count": 37105,
+    "triangle_count": 74000,
+    "pose": "38.0 deg A-Pose",
+    "blender_vs_glb_rule": "Evaluate skin/garment Cycles renders strictly on .blend shaders (ACES 2.0 +0.75 EV, 5600K studio HDRI, FOV 40 deg); dedicate .glb to WebGL2 R3F & <model-viewer>."
+  },
+  "garment_inputs": {
+    "single_garment_1to1": {
+      "top_front": "assets/samples/tee_lettering_front.jpg",
+      "top_back": "assets/samples/tee_lettering_back.jpg"
+    },
+    "multi_layer_3garment_track_c": {
+      "top_front": "assets/samples/tee_lettering_front.jpg",
+      "top_back": "assets/samples/tee_lettering_back.jpg",
+      "bottom_front": "assets/samples/bottom_front.png",
+      "bottom_back": "assets/samples/bottom_back.png",
+      "jacket_front": "assets/samples/jacket_front.png",
+      "jacket_back": "assets/samples/jacket_back.png"
+    }
+  },
+  "pre_gate_thresholds": {
+    "penetration_pct_max": 0.05,
+    "white_albedo_srgb_max": 0.88,
+    "rendered_clipped_white_pct_max": 2.0,
+    "standalone_glb_target_mb": [2.0, 4.0],
+    "pure_commercial_licenses_only": true,
+    "banned_packages": [
+      "nvdiffrast",
+      "cubvh",
+      "briaai/RMBG-2.0",
+      "CGAL",
+      "libigl",
+      "sentfromspacevr/robust-weight-transfer",
+      "plyfile",
+      "easydict",
+      "autocommand"
+    ]
+  },
+  "visual_rubric_100pt": {
+    "airgap_silhouette_stiffness_contrast": 25,
+    "folds_texture_white_exposure": 25,
+    "lettering_front_back_open_jacket": 25,
+    "dynamic_24f_and_webgl2_r3f": 25,
+    "visual_veto_below": 50
+  },
+  "remote_isolation": {
+    "host": "higgs@172.30.1.212",
+    "root": "/home/higgs/trackc-compare-bench",
+    "lock_file": "/tmp/gpu_trackc.lock",
+    "concurrent_preserved": [
+      "/home/higgs/garment-tee-bench",
+      "/home/higgs/turntable-vton-bench",
+      "~/.ssh/authorized_keys (hair-bench-temp shared key)"
+    ]
+  }
+}

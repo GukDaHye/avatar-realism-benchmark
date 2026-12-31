@@ -1,0 +1,52 @@
+{
+  "policy": "Track A baseline is strictly frozen: zero modification, zero re-inference.",
+  "baseline_garment": "tee_lettering_front.jpg + tee_lettering_back.jpg (single garment; Track A has no 3-layer or 24-frame dynamic run)",
+  "mannequin": "GNM Head + GNM Body (Track A avatar, 37,105 verts / 74,000 tris, 38.0 deg A-Pose, Apache-2.0)",
+  "verify_alignment": {
+    "hdri_sha256_track_a_m2": "e2fba4694f8c18afd2bcd21da2ecb7a0708548fe2013032765668851f043adc1",
+    "hdri_sha256_track_c_m2": "e2fba4694f8c18afd2bcd21da2ecb7a0708548fe2013032765668851f043adc1",
+    "color_management": "ACES 2.0 +0.75 EV, FOV 40 deg, 5600K neutral studio HDRI"
+  },
+  "files": {
+    "outputs/overfit_tee/track_a/final_glbs/track_a_mode1.blend": {
+      "bytes": 6392672,
+      "sha256": "e3bd50bfcfa90e81b6ebb1672697dc67a442d600a74dac42e85f09e4e947eba0"
+    },
+    "outputs/overfit_tee/track_a/final_glbs/track_a_mode1.glb": {
+      "bytes": 1177140,
+      "sha256": "6bb37602656bbe23f8b4822249a0ef248fab0ed0a6e81c2eed7c15fceb4a8e92"
+    },
+    "outputs/overfit_tee/track_a/final_glbs/track_a_mode2.blend": {
+      "bytes": 7832143,
+      "sha256": "9e1eb12eeaccf61f2bd91a9bca351bbde7a258bd4a68a1d74a0c8dd49205e585"
+    },
+    "outputs/overfit_tee/track_a/final_glbs/track_a_mode2.glb": {
+      "bytes": 2626888,
+      "sha256": "c63ce211d392e2082dce3b827ff5005644bd36fa93e9f9c9f06e97dd5ca32e7c"
+    },
+    "outputs/overfit_tee/track_a/mode1/metrics.json": {
+      "bytes": 27199,
+      "sha256": "8ed68392f066c61d9d0779096b9df38d2b4ae13c588bac83a24c57b1167d5c57"
+    },
+    "outputs/overfit_tee/track_a/mode2/metrics.json": {
+      "bytes": 27163,
+      "sha256": "02de94e304378c7c9c366db059b606a9d9aee57690327d646fbaf88dd3254869"
+    },
+    "outputs/overfit_tee/track_a/mode1/contact_sheet.png": {
+      "bytes": 2879361,
+      "sha256": "8a14b1086a03f1d9a256b394d7b3672b7a75e14624bde3347b61e65ba3a17703"
+    },
+    "outputs/overfit_tee/track_a/mode2/contact_sheet.png": {
+      "bytes": 2809203,
+      "sha256": "4f04fbdcda8ca83b5fd1756bb12897bdbadffabc5dac85c8063d2882b64a4e86"
+    },
+    "outputs/overfit_tee/track_a/license_audit_track_a.json": {
+      "bytes": 12107,
+      "sha256": "37bc72900b769207c2e171c204be643aa91f39fcf389b02351f05e2a7a146ea9"
+    },
+    "outputs/overfit_tee/track_a/REPORT.md": {
+      "bytes": 5841,
+      "sha256": "39cbd8a59f276ef11db8eb1aaa2dd98473188bca480ba17b9a5485fb4f368710"
+    }
+  }
+}

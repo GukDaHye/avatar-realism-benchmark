@@ -1,0 +1,3 @@
+model-viewer.min.js            @google/model-viewer 4.4.0 (npm), Apache-2.0, unmodified     LICENSE.model-viewer.txt
+  bundled inside it            three.js, MIT (LICENSE.three.txt); lit, BSD-3-Clause, Copyright Google LLC (notices kept in the file)
+draco/draco_*                  Google Draco glTF decoder as shipped in three 0.183.2 (npm), Apache-2.0, unmodified     draco/LICENSE.draco.txt

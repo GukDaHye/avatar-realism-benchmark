@@ -1,0 +1,465 @@
+{
+ "note": "Measurements only, no verdict.",
+ "created_at": "2026-12-31 09:24:23+0900",
+ "models": {
+  "track_c_tee_standalone.glb": {
+   "source": "byte copy of deliverables/overfit_tee_web_share/overfit_tee_standalone.glb",
+   "size_bytes": 3861976,
+   "size_mb": 3.862,
+   "sha256": "3921140beec7cebb6ba55c328871ec2181e03fe57c5aba7bb480bcc6a4758f59",
+   "draco_required": true,
+   "draco_primitives": "4/4",
+   "triangles": 39584,
+   "bbox_center_mm": [
+    0.0005,
+    0.0035,
+    -0.0053
+   ],
+   "bbox_center_offset_mm": 0.0064,
+   "bbox_size_m": [
+    0.6911,
+    0.6461,
+    0.3363
+   ],
+   "nan_or_inf_values": 0,
+   "double_sided_all": true,
+   "all_images_embedded": true,
+   "images": [
+    {
+     "name": "tee_base_color",
+     "px": [
+      2048,
+      2048
+     ],
+     "mime": "image/png"
+    },
+    {
+     "name": "tee_orm",
+     "px": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg"
+    },
+    {
+     "name": "tee_jersey_normal",
+     "px": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg"
+    },
+    {
+     "name": "tee_rib_normal",
+     "px": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg"
+    },
+    {
+     "name": "tee_sheen",
+     "px": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg"
+    },
+    {
+     "name": "tee_inside_orm",
+     "px": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg"
+    }
+   ],
+   "albedo_white_srgb_max": 0.8588,
+   "albedo_read_from": "deliverables/overfit_tee_web_share/standalone_metrics.json",
+   "rendered_clipped_white_pct": {
+    "front": 0,
+    "left45": 0,
+    "back": 0,
+    "lettering": 0
+   },
+   "brightest_min_channel_0_255": 226
+  },
+  "track_a_tee_standalone_baseline.glb": {
+   "source": "outputs/overfit_tee/track_a/final_glbs/track_a_mode2.glb, positions translated, Draco encoded again",
+   "size_bytes": 2636064,
+   "size_mb": 2.636,
+   "sha256": "a69ca22914eaa1a922a585fdc9852e343f6993ca53acb446337e1fdf9349b286",
+   "draco_required": true,
+   "draco_primitives": "1/1",
+   "triangles": 22013,
+   "bbox_center_mm": [
+    0,
+    0.0005,
+    -0.0018
+   ],
+   "bbox_center_offset_mm": 0.0018,
+   "bbox_size_m": [
+    0.7241,
+    0.7031,
+    0.3192
+   ],
+   "nan_or_inf_values": 0,
+   "double_sided_all": true,
+   "all_images_embedded": true,
+   "images": [
+    {
+     "name": "tee_base_color",
+     "px": [
+      3584,
+      2560
+     ],
+     "mime": "image/png"
+    },
+    {
+     "name": "tee_orm",
+     "px": [
+      1792,
+      1280
+     ],
+     "mime": "image/jpeg"
+    },
+    {
+     "name": "tee_jersey_normal",
+     "px": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg"
+    }
+   ],
+   "albedo_white_srgb_max": 0.8588,
+   "albedo_read_from": "outputs/overfit_tee/track_a/mode2/metrics.json",
+   "rendered_clipped_white_pct": {
+    "front": 0,
+    "left45": 0,
+    "back": 0,
+    "lettering": 0
+   },
+   "brightest_min_channel_0_255": 225,
+   "recentring": {
+    "source_center_m": [
+     0.005051285028457642,
+     1.0394079983234406,
+     0.01904606819152832
+    ],
+    "translation_m": [
+     -0.005051285028457642,
+     -1.0394079983234406,
+     -0.01904606819152832
+    ],
+    "center_after_mm": [
+     0,
+     0.0005,
+     -0.0018
+    ],
+    "textures_byte_identical": true,
+    "materials_identical": true,
+    "compared_with_source": {
+     "triangles": [
+      22013,
+      22013
+     ],
+     "without_partner": 0,
+     "source_triangles_used": 22013,
+     "worst_position_mm": 0.009398986417150777,
+     "worst_normal_deg": 0.014062804682371095,
+     "worst_print_uv_texels_at_3584": 0.037574929174087515,
+     "worst_weave_uv_texels_at_512": 0.21546430266440017
+    },
+    "control_with_0_2_mm_error": {
+     "worst_position_mm": 0.20566988636190467,
+     "without_partner": 0
+    }
+   }
+  },
+  "track_c_3layer_standalone.glb": {
+   "source": "byte copy of deliverables/multi_layer_web_share/outfit_3layer_combined.glb",
+   "size_bytes": 7473316,
+   "size_mb": 7.473,
+   "sha256": "d32094383574a88cc72d3286da14ed61cde077fa6dea15d9001238eeb1f3972f",
+   "draco_required": true,
+   "draco_primitives": "6/6",
+   "triangles": 70896,
+   "bbox_center_mm": [
+    0,
+    0,
+    0
+   ],
+   "bbox_center_offset_mm": 0,
+   "bbox_size_m": [
+    0.9659,
+    1.3779,
+    0.3291
+   ],
+   "nan_or_inf_values": 0,
+   "double_sided_all": true,
+   "all_images_embedded": true,
+   "images": [
+    {
+     "name": "ml_top_base",
+     "px": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg"
+    },
+    {
+     "name": "ml_top_orm",
+     "px": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg"
+    },
+    {
+     "name": "ml_top_normal_cloth",
+     "px": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg"
+    },
+    {
+     "name": "ml_top_normal_rib",
+     "px": [
+      512,
+      512
+     ],
+     "mime": "image/jpeg"
+    },
+    {
+     "name": "ml_top_sheen",
+     "px": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg"
+    },
+    {
+     "name": "ml_bottom_base",
+     "px": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg"
+    },
+    {
+     "name": "ml_bottom_orm",
+     "px": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg"
+    },
+    {
+     "name": "ml_bottom_normal_cloth",
+     "px": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg"
+    },
+    {
+     "name": "ml_jacket_base",
+     "px": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg"
+    },
+    {
+     "name": "ml_jacket_orm",
+     "px": [
+      2048,
+      2048
+     ],
+     "mime": "image/jpeg"
+    },
+    {
+     "name": "ml_jacket_normal_cloth",
+     "px": [
+      1024,
+      1024
+     ],
+     "mime": "image/jpeg"
+    },
+    {
+     "name": "ml_jacket_normal_lining",
+     "px": [
+      8,
+      8
+     ],
+     "mime": "image/png"
+    },
+    {
+     "name": "ml_jacket_normal_horn",
+     "px": [
+      8,
+      8
+     ],
+     "mime": "image/png"
+    }
+   ],
+   "albedo_white_srgb_max": 0.8667,
+   "albedo_read_from": "deliverables/multi_layer_web_share/package_metrics.json",
+   "rendered_clipped_white_pct": {
+    "front": 0,
+    "left45": 0,
+    "back": 0,
+    "lettering": 0
+   },
+   "brightest_min_channel_0_255": 226
+  }
+ },
+ "default_model": "./track_c_tee_standalone.glb",
+ "track_a_baseline_files": {
+  "files_checked": 10,
+  "changed": []
+ },
+ "page": {
+  "webgl2": true,
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+  "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "software_renderer": false,
+  "fresh_browsers": 3,
+  "viewport_css_px": 900,
+  "device_scale_factor": 2,
+  "chrome_flags": "--headless=new --use-angle=metal --host-resolver-rules='MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'",
+  "timing_note": "local server; first model: from navigation start; switch: from the click until two frames after the load event, files already fetched by the page in the background",
+  "first_model_ms": {
+   "median": 266.7,
+   "max": 293.1,
+   "n": 3
+  },
+  "switch_first_ms": {
+   "track_a_tee_standalone_baseline.glb": {
+    "median": 149.5,
+    "max": 159.6,
+    "n": 3
+   },
+   "track_c_3layer_standalone.glb": {
+    "median": 215.1,
+    "max": 229.3,
+    "n": 3
+   }
+  },
+  "switch_again_ms": {
+   "track_c_tee_standalone.glb": {
+    "median": 63.4,
+    "max": 66.5,
+    "n": 12
+   },
+   "track_a_tee_standalone_baseline.glb": {
+    "median": 59.9,
+    "max": 65.3,
+    "n": 12
+   },
+   "track_c_3layer_standalone.glb": {
+    "median": 61.1,
+    "max": 68.1,
+    "n": 12
+   }
+  },
+  "auto_rotate_turns": true,
+  "auto_rotate_stops": true,
+  "reset_view_ok": true,
+  "phone_390px_overflows": false
+ },
+ "cameras_theta_phi_radius_fov": {
+  "track_c_tee_standalone.glb:front": [
+   0,
+   84,
+   1.75,
+   30
+  ],
+  "track_c_tee_standalone.glb:left45": [
+   -45,
+   84,
+   1.75,
+   30
+  ],
+  "track_c_tee_standalone.glb:back": [
+   180,
+   84,
+   1.75,
+   30
+  ],
+  "track_c_tee_standalone.glb:lettering": [
+   0,
+   88,
+   1.05,
+   30
+  ],
+  "track_a_tee_standalone_baseline.glb:front": [
+   0,
+   84,
+   1.75,
+   30
+  ],
+  "track_a_tee_standalone_baseline.glb:left45": [
+   -45,
+   84,
+   1.75,
+   30
+  ],
+  "track_a_tee_standalone_baseline.glb:back": [
+   180,
+   84,
+   1.75,
+   30
+  ],
+  "track_a_tee_standalone_baseline.glb:lettering": [
+   0,
+   88,
+   1.05,
+   30
+  ],
+  "track_c_3layer_standalone.glb:front": [
+   0,
+   84,
+   3.2,
+   30
+  ],
+  "track_c_3layer_standalone.glb:left45": [
+   -45,
+   84,
+   3.2,
+   30
+  ],
+  "track_c_3layer_standalone.glb:back": [
+   180,
+   84,
+   3.2,
+   30
+  ],
+  "track_c_3layer_standalone.glb:lettering": [
+   0,
+   88,
+   1.15,
+   30
+  ]
+ },
+ "external_requests": 0,
+ "external_urls": [],
+ "control_outside_host_blocked": true,
+ "control_request_seen_by_recorder": true,
+ "http_errors": [],
+ "failed_requests": [],
+ "console_errors": 0,
+ "console_messages": [],
+ "error_box_shown": false,
+ "local_files_requested": [
+  "/",
+  "/track_a_tee_standalone_baseline.glb",
+  "/track_c_3layer_standalone.glb",
+  "/track_c_tee_standalone.glb",
+  "/vendor/draco/draco_decoder.wasm",
+  "/vendor/draco/draco_wasm_wrapper.js",
+  "/vendor/model-viewer.min.js"
+ ]
+}

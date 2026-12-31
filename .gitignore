@@ -18,6 +18,8 @@ vendor/
 !deliverables/overfit_tee_web_share/vendor/**
 !deliverables/multi_layer_web_share/vendor/
 !deliverables/multi_layer_web_share/vendor/**
+!deliverables/track_c_web_share/vendor/
+!deliverables/track_c_web_share/vendor/**
 assets/avatar/*.blend
 outputs/
 
